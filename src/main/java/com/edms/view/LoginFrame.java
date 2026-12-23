@@ -4,186 +4,47 @@ import com.edms.config.AppConfig;
 import com.edms.model.RoleType;
 import com.edms.service.ServiceFactory;
 import com.edms.utils.DialogUtils;
-import com.edms.view.components.ActionButton;
-import com.edms.view.components.PillBadge;
-import com.edms.view.components.RoundedPanel;
 import com.edms.view.components.VectorIcons;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import com.edms.view.theme.UiStyler;
+import javax.swing.BorderFactory;
 
 /**
  * Màn hình Đăng nhập hiện đại kèm 4 nút "Vào nhanh Demo" (Admin / Quản lý / Nhân viên / Người xem).
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form): mở tab Design trong NetBeans để kéo thả chỉnh sửa.
  */
-public class LoginFrame extends JFrame {
-
-    private final JTextField usernameField = new JTextField(20);
-    private final JPasswordField passwordField = new JPasswordField(20);
+public class LoginFrame extends javax.swing.JFrame {
 
     public LoginFrame() {
-        setTitle("Đăng nhập — EDMS 168winwin");
+        initComponents();
+        setupUi();
+    }
+
+    private void setupUi() {
         setSize(920, 560);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setResizable(false);
+        lblMode.setText("●  " + AppConfig.getModeBadgeText());
+        demoBox.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(12, 12, 12, 12)
+        ));
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(AppColors.CONTENT_BG);
-
-        // Cột trái: Thương hiệu 168winwin (xanh navy đậm)
-        JPanel brandPanel = new JPanel(new BorderLayout());
-        brandPanel.setPreferredSize(new Dimension(380, 0));
-        brandPanel.setBackground(AppColors.SIDEBAR_BG);
-        brandPanel.setBorder(new EmptyBorder(44, 38, 36, 38));
-
-        JPanel brandTop = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        brandTop.setOpaque(false);
-        JLabel logo = new JLabel("168winwin");
-        logo.setFont(new Font(AppFonts.FAMILY, Font.BOLD, 24));
-        logo.setForeground(Color.WHITE);
-        PillBadge edmsBadge = new PillBadge("EDMS", AppColors.PRIMARY, Color.WHITE);
-        brandTop.add(logo);
-        brandTop.add(edmsBadge);
-
-        JPanel brandCenter = new JPanel();
-        brandCenter.setLayout(new BoxLayout(brandCenter, BoxLayout.Y_AXIS));
-        brandCenter.setOpaque(false);
-        brandCenter.setBorder(new EmptyBorder(40, 0, 0, 0));
-
-        JLabel headline = new JLabel("<html>Hệ thống Quản lý<br/>Tài liệu Điện tử</html>");
-        headline.setFont(new Font(AppFonts.FAMILY, Font.BOLD, 26));
-        headline.setForeground(Color.WHITE);
-
-        JLabel desc = new JLabel("<html>Lưu trữ tập trung, phân loại danh mục,<br/>kiểm soát phiên bản và quy trình phê duyệt<br/>dành cho nhóm 168winwin.</html>");
-        desc.setFont(AppFonts.SUBTITLE);
-        desc.setForeground(AppColors.SIDEBAR_TEXT);
-
-        brandCenter.add(headline);
-        brandCenter.add(Box.createVerticalStrut(14));
-        brandCenter.add(desc);
-        brandCenter.add(Box.createVerticalStrut(26));
-        brandCenter.add(makeBullet("Phân quyền 4 vai trò rõ ràng ở tầng nghiệp vụ"));
-        brandCenter.add(Box.createVerticalStrut(8));
-        brandCenter.add(makeBullet("Chạy ngay với dữ liệu Mock — không cần bật DB"));
-        brandCenter.add(Box.createVerticalStrut(8));
-        brandCenter.add(makeBullet("Sẵn sàng chuyển từng module sang MySQL (XAMPP)"));
-
-        JLabel modeLbl = new JLabel("●  " + AppConfig.getModeBadgeText());
-        modeLbl.setFont(AppFonts.SMALL_BOLD);
-        modeLbl.setForeground(new Color(0xFB, 0xBF, 0x24));
-
-        brandPanel.add(brandTop, BorderLayout.NORTH);
-        brandPanel.add(brandCenter, BorderLayout.CENTER);
-        brandPanel.add(modeLbl, BorderLayout.SOUTH);
-
-        // Cột phải: Form đăng nhập + 4 nút Demo
-        JPanel rightWrap = new JPanel(new GridBagLayout());
-        rightWrap.setBackground(AppColors.SURFACE);
-
-        JPanel form = new JPanel();
-        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.setOpaque(false);
-        form.setPreferredSize(new Dimension(380, 440));
-
-        JLabel title = new JLabel("Đăng nhập hệ thống");
-        title.setFont(AppFonts.PAGE_TITLE);
-        title.setForeground(AppColors.TEXT_PRIMARY);
-        title.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel sub = new JLabel("Nhập tài khoản của bạn hoặc chọn nhanh tài khoản demo bên dưới");
-        sub.setFont(AppFonts.SMALL);
-        sub.setForeground(AppColors.TEXT_SECONDARY);
-        sub.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel userLbl = new JLabel("Tên đăng nhập");
-        userLbl.setFont(AppFonts.BODY_BOLD);
-        userLbl.setForeground(AppColors.TEXT_SECONDARY);
-        userLbl.setAlignmentX(LEFT_ALIGNMENT);
-
-        usernameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        usernameField.setAlignmentX(LEFT_ALIGNMENT);
-        usernameField.putClientProperty("JTextField.placeholderText", "admin / manager / employee / viewer");
-
-        JLabel passLbl = new JLabel("Mật khẩu");
-        passLbl.setFont(AppFonts.BODY_BOLD);
-        passLbl.setForeground(AppColors.TEXT_SECONDARY);
-        passLbl.setAlignmentX(LEFT_ALIGNMENT);
-
-        passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        passwordField.setAlignmentX(LEFT_ALIGNMENT);
+        UiStyler.styleTextField(usernameField, "admin / manager / employee / viewer", VectorIcons.Type.USERS);
         passwordField.putClientProperty("JTextField.placeholderText", "Mật khẩu mẫu: 123456");
-        passwordField.addActionListener(e -> doLogin());
-
-        JButton btnLogin = ActionButton.primary("Đăng nhập", VectorIcons.Type.LOCK);
-        btnLogin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        btnLogin.setAlignmentX(LEFT_ALIGNMENT);
-        btnLogin.addActionListener(e -> doLogin());
-
-        // 4 nút vào nhanh Demo
-        RoundedPanel demoBox = new RoundedPanel(10, AppColors.SURFACE_ALT, AppColors.BORDER);
-        demoBox.setLayout(new BorderLayout(0, 8));
-        demoBox.setBorder(new EmptyBorder(12, 12, 12, 12));
-        demoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
-        demoBox.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel demoTitle = new JLabel("VÀO NHANH DEMO (mật khẩu: 123456)");
-        demoTitle.setFont(AppFonts.TINY_BOLD);
-        demoTitle.setForeground(AppColors.TEXT_MUTED);
-
-        JPanel demoGrid = new JPanel(new GridLayout(2, 2, 8, 8));
-        demoGrid.setOpaque(false);
-        demoGrid.add(makeQuickDemoBtn("Quản trị viên", RoleType.ADMIN));
-        demoGrid.add(makeQuickDemoBtn("Quản lý", RoleType.MANAGER));
-        demoGrid.add(makeQuickDemoBtn("Nhân viên", RoleType.EMPLOYEE));
-        demoGrid.add(makeQuickDemoBtn("Người xem", RoleType.VIEWER));
-
-        demoBox.add(demoTitle, BorderLayout.NORTH);
-        demoBox.add(demoGrid, BorderLayout.CENTER);
-
-        form.add(title);
-        form.add(Box.createVerticalStrut(4));
-        form.add(sub);
-        form.add(Box.createVerticalStrut(24));
-        form.add(userLbl);
-        form.add(Box.createVerticalStrut(6));
-        form.add(usernameField);
-        form.add(Box.createVerticalStrut(14));
-        form.add(passLbl);
-        form.add(Box.createVerticalStrut(6));
-        form.add(passwordField);
-        form.add(Box.createVerticalStrut(18));
-        form.add(btnLogin);
-        form.add(Box.createVerticalStrut(22));
-        form.add(demoBox);
-
-        rightWrap.add(form);
-
-        root.add(brandPanel, BorderLayout.WEST);
-        root.add(rightWrap, BorderLayout.CENTER);
-        setContentPane(root);
+        UiStyler.stylePrimaryButton(btnLogin, VectorIcons.Type.LOCK);
+        UiStyler.styleSecondaryButton(btnDemoAdmin, VectorIcons.Type.SHIELD);
+        UiStyler.styleSecondaryButton(btnDemoManager, VectorIcons.Type.USERS);
+        UiStyler.styleSecondaryButton(btnDemoEmployee, VectorIcons.Type.DOCUMENT);
+        UiStyler.styleSecondaryButton(btnDemoViewer, VectorIcons.Type.EYE);
     }
 
-    private JLabel makeBullet(String text) {
-        JLabel l = new JLabel("✓  " + text);
-        l.setFont(AppFonts.SMALL);
-        l.setForeground(new Color(0xE2, 0xE8, 0xF0));
-        return l;
-    }
-
-    private JButton makeQuickDemoBtn(String label, RoleType roleType) {
-        JButton btn = ActionButton.secondary(label, VectorIcons.Type.USERS);
-        btn.setFont(AppFonts.SMALL_BOLD);
-        btn.addActionListener(e -> {
-            try {
-                ServiceFactory.getInstance().authService.quickLogin(roleType);
-                openMainFrame();
-            } catch (Exception ex) {
-                DialogUtils.error(this, ex.getMessage());
-            }
-        });
-        return btn;
+    private void quickLogin(RoleType roleType) {
+        try {
+            ServiceFactory.getInstance().authService.quickLogin(roleType);
+            openMainFrame();
+        } catch (Exception ex) {
+            DialogUtils.error(this, ex.getMessage());
+        }
     }
 
     private void doLogin() {
@@ -203,4 +64,272 @@ public class LoginFrame extends JFrame {
         main.setVisible(true);
         dispose();
     }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        brandPanel = new javax.swing.JPanel();
+        brandTop = new javax.swing.JPanel();
+        lblLogo = new javax.swing.JLabel();
+        lblEdmsBadge = new javax.swing.JLabel();
+        brandCenter = new javax.swing.JPanel();
+        lblHeadline = new javax.swing.JLabel();
+        lblBrandDesc = new javax.swing.JLabel();
+        lblBullet1 = new javax.swing.JLabel();
+        lblBullet2 = new javax.swing.JLabel();
+        lblBullet3 = new javax.swing.JLabel();
+        lblMode = new javax.swing.JLabel();
+        rightPanel = new javax.swing.JPanel();
+        formHeader = new javax.swing.JPanel();
+        lblLoginTitle = new javax.swing.JLabel();
+        lblLoginSub = new javax.swing.JLabel();
+        fieldsPanel = new javax.swing.JPanel();
+        lblUsername = new javax.swing.JLabel();
+        usernameField = new javax.swing.JTextField();
+        lblPassword = new javax.swing.JLabel();
+        passwordField = new javax.swing.JPasswordField();
+        btnLogin = new javax.swing.JButton();
+        demoBox = new javax.swing.JPanel();
+        lblDemoTitle = new javax.swing.JLabel();
+        demoGrid = new javax.swing.JPanel();
+        btnDemoAdmin = new javax.swing.JButton();
+        btnDemoManager = new javax.swing.JButton();
+        btnDemoEmployee = new javax.swing.JButton();
+        btnDemoViewer = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Đăng nhập — EDMS 168winwin");
+        setResizable(false);
+
+        brandPanel.setBackground(new java.awt.Color(20, 35, 54));
+        brandPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(42, 38, 34, 38));
+        brandPanel.setPreferredSize(new java.awt.Dimension(380, 560));
+        brandPanel.setLayout(new java.awt.BorderLayout(0, 24));
+
+        brandTop.setOpaque(false);
+        brandTop.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+
+        lblLogo.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblLogo.setForeground(new java.awt.Color(255, 255, 255));
+        lblLogo.setText("168winwin");
+        brandTop.add(lblLogo);
+
+        lblEdmsBadge.setBackground(new java.awt.Color(37, 99, 235));
+        lblEdmsBadge.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
+        lblEdmsBadge.setForeground(new java.awt.Color(255, 255, 255));
+        lblEdmsBadge.setText("  EDMS  ");
+        lblEdmsBadge.setOpaque(true);
+        brandTop.add(lblEdmsBadge);
+
+        brandPanel.add(brandTop, java.awt.BorderLayout.NORTH);
+
+        brandCenter.setOpaque(false);
+        brandCenter.setLayout(new java.awt.GridLayout(5, 1, 0, 8));
+
+        lblHeadline.setFont(new java.awt.Font("Segoe UI", 1, 25)); // NOI18N
+        lblHeadline.setForeground(new java.awt.Color(255, 255, 255));
+        lblHeadline.setText("<html>Hệ thống Quản lý<br/>Tài liệu Điện tử</html>");
+        brandCenter.add(lblHeadline);
+
+        lblBrandDesc.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblBrandDesc.setForeground(new java.awt.Color(203, 213, 225));
+        lblBrandDesc.setText("<html>Lưu trữ tập trung, phân loại danh mục,<br/>kiểm soát phiên bản và phê duyệt.</html>");
+        brandCenter.add(lblBrandDesc);
+
+        lblBullet1.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblBullet1.setForeground(new java.awt.Color(226, 232, 240));
+        lblBullet1.setText("✓  Phân quyền 4 vai trò ở tầng nghiệp vụ");
+        brandCenter.add(lblBullet1);
+
+        lblBullet2.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblBullet2.setForeground(new java.awt.Color(226, 232, 240));
+        lblBullet2.setText("✓  Chạy ngay Mock — không cần bật DB");
+        brandCenter.add(lblBullet2);
+
+        lblBullet3.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblBullet3.setForeground(new java.awt.Color(226, 232, 240));
+        lblBullet3.setText("✓  Sẵn sàng chuyển từng module sang MySQL");
+        brandCenter.add(lblBullet3);
+
+        brandPanel.add(brandCenter, java.awt.BorderLayout.CENTER);
+
+        lblMode.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblMode.setForeground(new java.awt.Color(251, 191, 36));
+        lblMode.setText("●  CHẾ ĐỘ MOCK");
+        brandPanel.add(lblMode, java.awt.BorderLayout.SOUTH);
+
+        getContentPane().add(brandPanel, java.awt.BorderLayout.WEST);
+
+        rightPanel.setBackground(new java.awt.Color(255, 255, 255));
+        rightPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(50, 68, 50, 68));
+        rightPanel.setPreferredSize(new java.awt.Dimension(540, 560));
+        rightPanel.setLayout(new java.awt.BorderLayout(0, 20));
+
+        formHeader.setOpaque(false);
+        formHeader.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblLoginTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblLoginTitle.setForeground(new java.awt.Color(15, 23, 42));
+        lblLoginTitle.setText("Đăng nhập hệ thống");
+        formHeader.add(lblLoginTitle);
+
+        lblLoginSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblLoginSub.setForeground(new java.awt.Color(71, 85, 105));
+        lblLoginSub.setText("Nhập tài khoản hoặc chọn nhanh tài khoản demo bên dưới");
+        formHeader.add(lblLoginSub);
+
+        rightPanel.add(formHeader, java.awt.BorderLayout.NORTH);
+
+        fieldsPanel.setOpaque(false);
+        fieldsPanel.setLayout(new java.awt.GridLayout(5, 1, 0, 10));
+
+        lblUsername.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblUsername.setForeground(new java.awt.Color(71, 85, 105));
+        lblUsername.setText("Tên đăng nhập");
+        lblUsername.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        fieldsPanel.add(lblUsername);
+
+        usernameField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        fieldsPanel.add(usernameField);
+
+        lblPassword.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblPassword.setForeground(new java.awt.Color(71, 85, 105));
+        lblPassword.setText("Mật khẩu");
+        lblPassword.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        fieldsPanel.add(lblPassword);
+
+        passwordField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        passwordField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                passwordFieldActionPerformed(evt);
+            }
+        });
+        fieldsPanel.add(passwordField);
+
+        btnLogin.setBackground(new java.awt.Color(37, 99, 235));
+        btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnLogin.setForeground(new java.awt.Color(255, 255, 255));
+        btnLogin.setText("Đăng nhập");
+        btnLogin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLoginActionPerformed(evt);
+            }
+        });
+        fieldsPanel.add(btnLogin);
+
+        rightPanel.add(fieldsPanel, java.awt.BorderLayout.CENTER);
+
+        demoBox.setBackground(new java.awt.Color(248, 250, 252));
+        demoBox.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        demoBox.setLayout(new java.awt.BorderLayout(0, 8));
+
+        lblDemoTitle.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
+        lblDemoTitle.setForeground(new java.awt.Color(148, 163, 184));
+        lblDemoTitle.setText("VÀO NHANH DEMO (mật khẩu: 123456)");
+        demoBox.add(lblDemoTitle, java.awt.BorderLayout.NORTH);
+
+        demoGrid.setOpaque(false);
+        demoGrid.setLayout(new java.awt.GridLayout(2, 2, 8, 8));
+
+        btnDemoAdmin.setText("Quản trị viên");
+        btnDemoAdmin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDemoAdminActionPerformed(evt);
+            }
+        });
+        demoGrid.add(btnDemoAdmin);
+
+        btnDemoManager.setText("Quản lý");
+        btnDemoManager.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDemoManagerActionPerformed(evt);
+            }
+        });
+        demoGrid.add(btnDemoManager);
+
+        btnDemoEmployee.setText("Nhân viên");
+        btnDemoEmployee.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDemoEmployeeActionPerformed(evt);
+            }
+        });
+        demoGrid.add(btnDemoEmployee);
+
+        btnDemoViewer.setText("Người xem");
+        btnDemoViewer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDemoViewerActionPerformed(evt);
+            }
+        });
+        demoGrid.add(btnDemoViewer);
+
+        demoBox.add(demoGrid, java.awt.BorderLayout.CENTER);
+
+        rightPanel.add(demoBox, java.awt.BorderLayout.SOUTH);
+
+        getContentPane().add(rightPanel, java.awt.BorderLayout.CENTER);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void passwordFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordFieldActionPerformed
+        doLogin();
+    }//GEN-LAST:event_passwordFieldActionPerformed
+
+    private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
+        doLogin();
+    }//GEN-LAST:event_btnLoginActionPerformed
+
+    private void btnDemoAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDemoAdminActionPerformed
+        quickLogin(RoleType.ADMIN);
+    }//GEN-LAST:event_btnDemoAdminActionPerformed
+
+    private void btnDemoManagerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDemoManagerActionPerformed
+        quickLogin(RoleType.MANAGER);
+    }//GEN-LAST:event_btnDemoManagerActionPerformed
+
+    private void btnDemoEmployeeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDemoEmployeeActionPerformed
+        quickLogin(RoleType.EMPLOYEE);
+    }//GEN-LAST:event_btnDemoEmployeeActionPerformed
+
+    private void btnDemoViewerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDemoViewerActionPerformed
+        quickLogin(RoleType.VIEWER);
+    }//GEN-LAST:event_btnDemoViewerActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel brandCenter;
+    private javax.swing.JPanel brandPanel;
+    private javax.swing.JPanel brandTop;
+    private javax.swing.JButton btnDemoAdmin;
+    private javax.swing.JButton btnDemoEmployee;
+    private javax.swing.JButton btnDemoManager;
+    private javax.swing.JButton btnDemoViewer;
+    private javax.swing.JButton btnLogin;
+    private javax.swing.JPanel demoBox;
+    private javax.swing.JPanel demoGrid;
+    private javax.swing.JPanel fieldsPanel;
+    private javax.swing.JPanel formHeader;
+    private javax.swing.JLabel lblBrandDesc;
+    private javax.swing.JLabel lblBullet1;
+    private javax.swing.JLabel lblBullet2;
+    private javax.swing.JLabel lblBullet3;
+    private javax.swing.JLabel lblDemoTitle;
+    private javax.swing.JLabel lblEdmsBadge;
+    private javax.swing.JLabel lblHeadline;
+    private javax.swing.JLabel lblLoginSub;
+    private javax.swing.JLabel lblLoginTitle;
+    private javax.swing.JLabel lblLogo;
+    private javax.swing.JLabel lblMode;
+    private javax.swing.JLabel lblPassword;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JPasswordField passwordField;
+    private javax.swing.JPanel rightPanel;
+    private javax.swing.JTextField usernameField;
+    // End of variables declaration//GEN-END:variables
 }

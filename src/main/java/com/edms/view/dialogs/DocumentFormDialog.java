@@ -6,35 +6,37 @@ import com.edms.model.Document;
 import com.edms.model.DocumentStatus;
 import com.edms.service.ServiceFactory;
 import com.edms.utils.DialogUtils;
-import com.edms.view.components.ActionButton;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import com.edms.view.theme.UiStyler;
+import java.awt.Window;
+import javax.swing.BorderFactory;
 
 /**
  * Phụ trách: Thành viên 2 (TV2) - Thêm / Sửa thông tin tài liệu.
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class DocumentFormDialog extends JDialog {
+public class DocumentFormDialog extends javax.swing.JDialog {
 
     private final Document editing;
-    private final JTextField codeField = new JTextField(20);
-    private final JTextField titleField = new JTextField(20);
-    private final JComboBox<Category> categoryBox = new JComboBox<>();
-    private final JComboBox<Department> deptBox = new JComboBox<>();
-    private final JComboBox<DocumentStatus> statusBox = new JComboBox<>(DocumentStatus.values());
-    private final JTextArea descArea = new JTextArea(4, 20);
     private boolean saved = false;
     private Document resultDocument;
 
     public DocumentFormDialog(Window owner, Document doc) {
         super(owner, doc == null ? "Thêm tài liệu mới" : "Cập nhật thông tin tài liệu", ModalityType.APPLICATION_MODAL);
         this.editing = doc;
-        setSize(500, 420);
+        initComponents();
+        setupUi(owner);
+    }
+
+    private void setupUi(Window owner) {
+        setSize(520, 440);
         setLocationRelativeTo(owner);
-        setResizable(false);
-        getContentPane().setBackground(AppColors.SURFACE);
+        footerPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)
+        ));
+        UiStyler.styleSecondaryButton(btnCancel, null);
+        UiStyler.stylePrimaryButton(btnSave, null);
 
         ServiceFactory sf = ServiceFactory.getInstance();
         for (Category c : sf.categoryService.findAll()) {
@@ -43,26 +45,9 @@ public class DocumentFormDialog extends JDialog {
         for (Department d : sf.departmentService.findAll()) {
             deptBox.addItem(d);
         }
-
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(false);
-        form.setBorder(new EmptyBorder(18, 22, 12, 22));
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(6, 4, 6, 4);
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.anchor = GridBagConstraints.NORTHWEST;
-
-        addRow(form, g, 0, "Mã tài liệu *:", codeField);
-        addRow(form, g, 1, "Tiêu đề *:", titleField);
-        addRow(form, g, 2, "Danh mục:", categoryBox);
-        addRow(form, g, 3, "Phòng ban:", deptBox);
-        addRow(form, g, 4, "Trạng thái:", statusBox);
-
-        descArea.setLineWrap(true);
-        descArea.setWrapStyleWord(true);
-        JScrollPane sp = new JScrollPane(descArea);
-        sp.setPreferredSize(new Dimension(280, 90));
-        addRow(form, g, 5, "Mô tả:", sp);
+        for (DocumentStatus st : DocumentStatus.values()) {
+            statusBox.addItem(st);
+        }
 
         if (editing != null) {
             codeField.setText(editing.getDocumentCode());
@@ -76,39 +61,12 @@ public class DocumentFormDialog extends JDialog {
             codeField.setText("TL-2026-" + String.format("%03d", sf.documentService.findAll().size() + 1));
             statusBox.setSelectedItem(DocumentStatus.DRAFT);
         }
-
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
-        footer.setBackground(AppColors.SURFACE_ALT);
-        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER));
-        JButton btnCancel = ActionButton.secondary("Hủy", null);
-        btnCancel.addActionListener(e -> dispose());
-        JButton btnSave = ActionButton.primary("Lưu tài liệu", null);
-        btnSave.addActionListener(e -> onSave());
-        footer.add(btnCancel);
-        footer.add(btnSave);
-
-        add(form, BorderLayout.CENTER);
-        add(footer, BorderLayout.SOUTH);
-    }
-
-    private void addRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridx = 0;
-        g.gridy = row;
-        g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(AppFonts.BODY_BOLD);
-        lbl.setForeground(AppColors.TEXT_SECONDARY);
-        panel.add(lbl, g);
-        g.gridx = 1;
-        g.weightx = 1;
-        if (!(comp instanceof JScrollPane)) {
-            comp.setPreferredSize(new Dimension(280, 32));
-        }
-        panel.add(comp, g);
     }
 
     private void selectCategory(Integer catId) {
-        if (catId == null) return;
+        if (catId == null) {
+            return;
+        }
         for (int i = 0; i < categoryBox.getItemCount(); i++) {
             if (categoryBox.getItemAt(i).getCategoryId() == catId) {
                 categoryBox.setSelectedIndex(i);
@@ -118,7 +76,9 @@ public class DocumentFormDialog extends JDialog {
     }
 
     private void selectDepartment(Integer deptId) {
-        if (deptId == null) return;
+        if (deptId == null) {
+            return;
+        }
         for (int i = 0; i < deptBox.getItemCount(); i++) {
             if (deptBox.getItemAt(i).getDepartmentId() == deptId) {
                 deptBox.setSelectedIndex(i);
@@ -127,7 +87,124 @@ public class DocumentFormDialog extends JDialog {
         }
     }
 
-    private void onSave() {
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        formPanel = new javax.swing.JPanel();
+        topFields = new javax.swing.JPanel();
+        lblCode = new javax.swing.JLabel();
+        codeField = new javax.swing.JTextField();
+        lblTitle = new javax.swing.JLabel();
+        titleField = new javax.swing.JTextField();
+        lblCategory = new javax.swing.JLabel();
+        categoryBox = new javax.swing.JComboBox<>();
+        lblDept = new javax.swing.JLabel();
+        deptBox = new javax.swing.JComboBox<>();
+        lblStatus = new javax.swing.JLabel();
+        statusBox = new javax.swing.JComboBox<>();
+        descPanel = new javax.swing.JPanel();
+        lblDesc = new javax.swing.JLabel();
+        descScroll = new javax.swing.JScrollPane();
+        descArea = new javax.swing.JTextArea();
+        footerPanel = new javax.swing.JPanel();
+        btnCancel = new javax.swing.JButton();
+        btnSave = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Thông tin tài liệu");
+        setResizable(false);
+
+        formPanel.setBackground(new java.awt.Color(255, 255, 255));
+        formPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 24, 14, 24));
+        formPanel.setLayout(new java.awt.BorderLayout(0, 12));
+
+        topFields.setOpaque(false);
+        topFields.setLayout(new java.awt.GridLayout(5, 2, 10, 10));
+
+        lblCode.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblCode.setText("Mã tài liệu *:");
+        topFields.add(lblCode);
+        topFields.add(codeField);
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblTitle.setText("Tiêu đề *:");
+        topFields.add(lblTitle);
+        topFields.add(titleField);
+
+        lblCategory.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblCategory.setText("Danh mục:");
+        topFields.add(lblCategory);
+        topFields.add(categoryBox);
+
+        lblDept.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblDept.setText("Phòng ban:");
+        topFields.add(lblDept);
+        topFields.add(deptBox);
+
+        lblStatus.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblStatus.setText("Trạng thái:");
+        topFields.add(lblStatus);
+        topFields.add(statusBox);
+
+        formPanel.add(topFields, java.awt.BorderLayout.NORTH);
+
+        descPanel.setOpaque(false);
+        descPanel.setLayout(new java.awt.BorderLayout(0, 6));
+
+        lblDesc.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblDesc.setText("Mô tả:");
+        descPanel.add(lblDesc, java.awt.BorderLayout.NORTH);
+
+        descArea.setColumns(20);
+        descArea.setLineWrap(true);
+        descArea.setRows(4);
+        descArea.setWrapStyleWord(true);
+        descScroll.setViewportView(descArea);
+
+        descPanel.add(descScroll, java.awt.BorderLayout.CENTER);
+
+        formPanel.add(descPanel, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(formPanel, java.awt.BorderLayout.CENTER);
+
+        footerPanel.setBackground(new java.awt.Color(248, 250, 252));
+        footerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        footerPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 2));
+
+        btnCancel.setText("Hủy");
+        btnCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelActionPerformed(evt);
+            }
+        });
+        footerPanel.add(btnCancel);
+
+        btnSave.setBackground(new java.awt.Color(37, 99, 235));
+        btnSave.setForeground(new java.awt.Color(255, 255, 255));
+        btnSave.setText("Lưu tài liệu");
+        btnSave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSaveActionPerformed(evt);
+            }
+        });
+        footerPanel.add(btnSave);
+
+        getContentPane().add(footerPanel, java.awt.BorderLayout.SOUTH);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCancelActionPerformed
+
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         try {
             Document d = editing == null ? new Document() : editing;
             if (editing == null) {
@@ -153,7 +230,7 @@ public class DocumentFormDialog extends JDialog {
         } catch (Exception ex) {
             DialogUtils.error(this, ex.getMessage());
         }
-    }
+    }//GEN-LAST:event_btnSaveActionPerformed
 
     public boolean isSaved() {
         return saved;
@@ -162,4 +239,26 @@ public class DocumentFormDialog extends JDialog {
     public Document getResultDocument() {
         return resultDocument;
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnSave;
+    private javax.swing.JComboBox<Category> categoryBox;
+    private javax.swing.JTextField codeField;
+    private javax.swing.JComboBox<Department> deptBox;
+    private javax.swing.JTextArea descArea;
+    private javax.swing.JPanel descPanel;
+    private javax.swing.JScrollPane descScroll;
+    private javax.swing.JPanel footerPanel;
+    private javax.swing.JPanel formPanel;
+    private javax.swing.JLabel lblCategory;
+    private javax.swing.JLabel lblCode;
+    private javax.swing.JLabel lblDept;
+    private javax.swing.JLabel lblDesc;
+    private javax.swing.JLabel lblStatus;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JComboBox<DocumentStatus> statusBox;
+    private javax.swing.JTextField titleField;
+    private javax.swing.JPanel topFields;
+    // End of variables declaration//GEN-END:variables
 }

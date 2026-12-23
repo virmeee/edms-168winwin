@@ -7,171 +7,79 @@ import com.edms.utils.DateTimeUtils;
 import com.edms.utils.DialogUtils;
 import com.edms.utils.FileUtils;
 import com.edms.utils.SessionManager;
-import com.edms.view.components.ActionButton;
-import com.edms.view.components.PillBadge;
-import com.edms.view.components.StyledTable;
 import com.edms.view.components.VectorIcons;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
+import com.edms.view.theme.UiStyler;
+import java.awt.Window;
 import java.util.List;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import javax.swing.BorderFactory;
+import javax.swing.JFileChooser;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Phụ trách: Thành viên 2 (Thông tin) & Thành viên 3 (Phiên bản / Tải / Mở / Khôi phục).
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class DocumentDetailDialog extends JDialog {
+public class DocumentDetailDialog extends javax.swing.JDialog {
 
     private final Document document;
-    private final DefaultTableModel versionModel;
-    private final StyledTable versionTable;
     private List<DocumentVersion> versions = List.of();
     private boolean changed = false;
 
     public DocumentDetailDialog(Window owner, Document document) {
         super(owner, "Chi tiết tài liệu — " + document.getDocumentCode(), ModalityType.APPLICATION_MODAL);
         this.document = document;
-        setSize(760, 520);
+        initComponents();
+        setupUi(owner);
+    }
+
+    private void setupUi(Window owner) {
+        setSize(780, 520);
         setLocationRelativeTo(owner);
-        getContentPane().setBackground(AppColors.CONTENT_BG);
-
-        // Header
-        JPanel header = new JPanel(new BorderLayout(10, 6));
-        header.setBackground(AppColors.SURFACE);
-        header.setBorder(BorderFactory.createCompoundBorder(
+        headerPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, AppColors.BORDER),
-                new EmptyBorder(16, 20, 16, 20)
+                BorderFactory.createEmptyBorder(14, 20, 14, 20)
         ));
-        JLabel titleLbl = new JLabel(document.getTitle());
-        titleLbl.setFont(AppFonts.PAGE_TITLE.deriveFont(18f));
-        titleLbl.setForeground(AppColors.TEXT_PRIMARY);
-        JLabel codeLbl = new JLabel("Mã: " + document.getDocumentCode() + "  •  Danh mục: " + document.getCategoryName());
-        codeLbl.setFont(AppFonts.SMALL);
-        codeLbl.setForeground(AppColors.TEXT_SECONDARY);
-        JPanel titleBox = new JPanel(new GridLayout(2, 1, 0, 4));
-        titleBox.setOpaque(false);
-        titleBox.add(titleLbl);
-        titleBox.add(codeLbl);
-        header.add(titleBox, BorderLayout.CENTER);
-        header.add(new PillBadge(document.getStatus().getDisplayName(),
-                AppColors.statusBadgeColor(document.getStatus().getDisplayName()), Color.WHITE), BorderLayout.EAST);
+        footerPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)
+        ));
 
-        // Tabs
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(AppFonts.BODY_BOLD);
-        tabs.setBorder(new EmptyBorder(10, 14, 10, 14));
-        tabs.addTab("Thông tin chung", buildInfoTab());
+        lblTitle.setText(document.getTitle());
+        lblSub.setText("Mã: " + document.getDocumentCode() + "  •  Danh mục: " + document.getCategoryName());
+        lblStatusBadge.setText(document.getStatus().getDisplayName());
+        lblStatusBadge.setForeground(AppColors.statusBadgeColor(document.getStatus().getDisplayName()));
 
-        String[] cols = {"Phiên bản", "Tên tệp", "Loại", "Dung lượng", "Người cập nhật", "Ngày tạo", "Ghi chú"};
-        versionModel = new DefaultTableModel(cols, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        versionTable = new StyledTable(versionModel);
-        tabs.addTab("Lịch sử phiên bản", buildVersionsTab());
+        vCode.setText(document.getDocumentCode());
+        vTitle.setText(document.getTitle());
+        vCategory.setText(document.getCategoryName());
+        vDept.setText(document.getDepartmentName());
+        vCreator.setText(document.getCreatedByName());
+        vCreatedAt.setText(DateTimeUtils.formatDateTime(document.getCreatedAt()));
+        vUpdatedAt.setText(DateTimeUtils.formatDateTime(document.getUpdatedAt()));
+        vDesc.setText(document.getDescription() == null ? "—" : document.getDescription());
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
-        footer.setBackground(AppColors.SURFACE);
-        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER));
-        JButton btnClose = ActionButton.secondary("Đóng", null);
-        btnClose.addActionListener(e -> dispose());
-        footer.add(btnClose);
+        UiStyler.stylePrimaryButton(btnUploadVersion, VectorIcons.Type.UPLOAD);
+        UiStyler.styleSecondaryButton(btnDownload, VectorIcons.Type.DOWNLOAD);
+        UiStyler.styleSecondaryButton(btnOpen, VectorIcons.Type.EYE);
+        UiStyler.styleSecondaryButton(btnRestore, VectorIcons.Type.REFRESH);
+        UiStyler.styleSecondaryButton(btnClose, null);
+        UiStyler.styleTable(versionTable);
 
-        add(header, BorderLayout.NORTH);
-        add(tabs, BorderLayout.CENTER);
-        add(footer, BorderLayout.SOUTH);
+        boolean canEdit = ServiceFactory.getInstance().permissionService
+                .canEdit(SessionManager.getCurrentUser(), document);
+        btnUploadVersion.setEnabled(canEdit);
+        btnRestore.setEnabled(canEdit);
 
         loadVersions();
     }
 
-    private JPanel buildInfoTab() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(AppColors.SURFACE);
-        panel.setBorder(new EmptyBorder(18, 22, 18, 22));
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(8, 6, 8, 6);
-        g.anchor = GridBagConstraints.NORTHWEST;
-        g.fill = GridBagConstraints.HORIZONTAL;
-
-        addInfoRow(panel, g, 0, "Mã tài liệu:", document.getDocumentCode());
-        addInfoRow(panel, g, 1, "Tiêu đề:", document.getTitle());
-        addInfoRow(panel, g, 2, "Danh mục:", document.getCategoryName());
-        addInfoRow(panel, g, 3, "Phòng ban:", document.getDepartmentName());
-        addInfoRow(panel, g, 4, "Người tạo:", document.getCreatedByName());
-        addInfoRow(panel, g, 5, "Ngày tạo:", DateTimeUtils.formatDateTime(document.getCreatedAt()));
-        addInfoRow(panel, g, 6, "Cập nhật gần nhất:", DateTimeUtils.formatDateTime(document.getUpdatedAt()));
-        addInfoRow(panel, g, 7, "Mô tả:", document.getDescription() == null ? "—" : document.getDescription());
-        return panel;
-    }
-
-    private void addInfoRow(JPanel p, GridBagConstraints g, int row, String label, String value) {
-        g.gridx = 0;
-        g.gridy = row;
-        g.weightx = 0.25;
-        JLabel l = new JLabel(label);
-        l.setFont(AppFonts.BODY_BOLD);
-        l.setForeground(AppColors.TEXT_SECONDARY);
-        p.add(l, g);
-
-        g.gridx = 1;
-        g.weightx = 0.75;
-        JLabel v = new JLabel("<html><body style='width:420px'>" + value + "</body></html>");
-        v.setFont(AppFonts.BODY);
-        v.setForeground(AppColors.TEXT_PRIMARY);
-        p.add(v, g);
-    }
-
-    private JPanel buildVersionsTab() {
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
-        panel.setBackground(AppColors.SURFACE);
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
-
-        boolean canEdit = ServiceFactory.getInstance().permissionService
-                .canEdit(SessionManager.getCurrentUser(), document);
-
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        toolbar.setOpaque(false);
-
-        JButton btnUpload = ActionButton.primary("Tải lên phiên bản mới", VectorIcons.Type.UPLOAD);
-        btnUpload.setEnabled(canEdit);
-        btnUpload.addActionListener(e -> {
-            UploadDocumentDialog dlg = new UploadDocumentDialog(this, document);
-            dlg.setVisible(true);
-            if (dlg.isUploaded()) {
-                changed = true;
-                loadVersions();
-            }
-        });
-
-        JButton btnDownload = ActionButton.secondary("Tải xuống", VectorIcons.Type.DOWNLOAD);
-        btnDownload.addActionListener(e -> downloadSelected());
-
-        JButton btnOpen = ActionButton.secondary("Mở tệp", VectorIcons.Type.EYE);
-        btnOpen.addActionListener(e -> openSelected());
-
-        JButton btnRestore = ActionButton.secondary("Khôi phục bản này", VectorIcons.Type.REFRESH);
-        btnRestore.setEnabled(canEdit);
-        btnRestore.addActionListener(e -> restoreSelected());
-
-        toolbar.add(btnUpload);
-        toolbar.add(btnDownload);
-        toolbar.add(btnOpen);
-        toolbar.add(btnRestore);
-
-        panel.add(toolbar, BorderLayout.NORTH);
-        panel.add(StyledTable.wrap(versionTable), BorderLayout.CENTER);
-        return panel;
-    }
-
     private void loadVersions() {
-        versionModel.setRowCount(0);
+        DefaultTableModel model = (DefaultTableModel) versionTable.getModel();
+        model.setRowCount(0);
         versions = ServiceFactory.getInstance().fileVersionService.findVersions(document.getDocumentId());
         for (DocumentVersion v : versions) {
-            versionModel.addRow(new Object[]{
+            model.addRow(new Object[]{
                     "v" + v.getVersionNumber(),
                     v.getFileName(),
                     v.getFileType(),
@@ -184,7 +92,7 @@ public class DocumentDetailDialog extends JDialog {
     }
 
     private DocumentVersion getSelectedVersion() {
-        int row = versionTable.getSelectedModelRow();
+        int row = UiStyler.getSelectedModelRow(versionTable);
         if (row < 0 || row >= versions.size()) {
             DialogUtils.warn(this, "Vui lòng chọn một phiên bản trong bảng.");
             return null;
@@ -192,9 +100,239 @@ public class DocumentDetailDialog extends JDialog {
         return versions.get(row);
     }
 
-    private void downloadSelected() {
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        headerPanel = new javax.swing.JPanel();
+        titleBox = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblSub = new javax.swing.JLabel();
+        lblStatusBadge = new javax.swing.JLabel();
+        tabs = new javax.swing.JTabbedPane();
+        infoTab = new javax.swing.JPanel();
+        kCode = new javax.swing.JLabel();
+        vCode = new javax.swing.JLabel();
+        kTitle = new javax.swing.JLabel();
+        vTitle = new javax.swing.JLabel();
+        kCategory = new javax.swing.JLabel();
+        vCategory = new javax.swing.JLabel();
+        kDept = new javax.swing.JLabel();
+        vDept = new javax.swing.JLabel();
+        kCreator = new javax.swing.JLabel();
+        vCreator = new javax.swing.JLabel();
+        kCreatedAt = new javax.swing.JLabel();
+        vCreatedAt = new javax.swing.JLabel();
+        kUpdatedAt = new javax.swing.JLabel();
+        vUpdatedAt = new javax.swing.JLabel();
+        kDesc = new javax.swing.JLabel();
+        vDesc = new javax.swing.JLabel();
+        versionsTab = new javax.swing.JPanel();
+        versionToolbar = new javax.swing.JPanel();
+        btnUploadVersion = new javax.swing.JButton();
+        btnDownload = new javax.swing.JButton();
+        btnOpen = new javax.swing.JButton();
+        btnRestore = new javax.swing.JButton();
+        versionScroll = new javax.swing.JScrollPane();
+        versionTable = new javax.swing.JTable();
+        footerPanel = new javax.swing.JPanel();
+        btnClose = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Chi tiết tài liệu");
+
+        headerPanel.setBackground(new java.awt.Color(255, 255, 255));
+        headerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 20, 14, 20));
+        headerPanel.setLayout(new java.awt.BorderLayout(12, 0));
+
+        titleBox.setOpaque(false);
+        titleBox.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblTitle.setText("Tiêu đề tài liệu");
+        titleBox.add(lblTitle);
+
+        lblSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblSub.setForeground(new java.awt.Color(71, 85, 105));
+        lblSub.setText("Mã: TL-2026-001");
+        titleBox.add(lblSub);
+
+        headerPanel.add(titleBox, java.awt.BorderLayout.CENTER);
+
+        lblStatusBadge.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblStatusBadge.setForeground(new java.awt.Color(22, 163, 74));
+        lblStatusBadge.setText("Đã phê duyệt");
+        headerPanel.add(lblStatusBadge, java.awt.BorderLayout.EAST);
+
+        getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        tabs.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+
+        infoTab.setBackground(new java.awt.Color(255, 255, 255));
+        infoTab.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 22, 18, 22));
+        infoTab.setLayout(new java.awt.GridLayout(8, 2, 12, 10));
+
+        kCode.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kCode.setText("Mã tài liệu:");
+        infoTab.add(kCode);
+
+        vCode.setText("—");
+        infoTab.add(vCode);
+
+        kTitle.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kTitle.setText("Tiêu đề:");
+        infoTab.add(kTitle);
+
+        vTitle.setText("—");
+        infoTab.add(vTitle);
+
+        kCategory.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kCategory.setText("Danh mục:");
+        infoTab.add(kCategory);
+
+        vCategory.setText("—");
+        infoTab.add(vCategory);
+
+        kDept.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kDept.setText("Phòng ban:");
+        infoTab.add(kDept);
+
+        vDept.setText("—");
+        infoTab.add(vDept);
+
+        kCreator.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kCreator.setText("Người tạo:");
+        infoTab.add(kCreator);
+
+        vCreator.setText("—");
+        infoTab.add(vCreator);
+
+        kCreatedAt.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kCreatedAt.setText("Ngày tạo:");
+        infoTab.add(kCreatedAt);
+
+        vCreatedAt.setText("—");
+        infoTab.add(vCreatedAt);
+
+        kUpdatedAt.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kUpdatedAt.setText("Cập nhật gần nhất:");
+        infoTab.add(kUpdatedAt);
+
+        vUpdatedAt.setText("—");
+        infoTab.add(vUpdatedAt);
+
+        kDesc.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        kDesc.setText("Mô tả:");
+        infoTab.add(kDesc);
+
+        vDesc.setText("—");
+        infoTab.add(vDesc);
+
+        tabs.addTab("Thông tin chung", infoTab);
+
+        versionsTab.setBackground(new java.awt.Color(255, 255, 255));
+        versionsTab.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        versionsTab.setLayout(new java.awt.BorderLayout(0, 10));
+
+        versionToolbar.setOpaque(false);
+        versionToolbar.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+
+        btnUploadVersion.setBackground(new java.awt.Color(37, 99, 235));
+        btnUploadVersion.setForeground(new java.awt.Color(255, 255, 255));
+        btnUploadVersion.setText("Tải lên phiên bản mới");
+        btnUploadVersion.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUploadVersionActionPerformed(evt);
+            }
+        });
+        versionToolbar.add(btnUploadVersion);
+
+        btnDownload.setText("Tải xuống");
+        btnDownload.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDownloadActionPerformed(evt);
+            }
+        });
+        versionToolbar.add(btnDownload);
+
+        btnOpen.setText("Mở tệp");
+        btnOpen.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnOpenActionPerformed(evt);
+            }
+        });
+        versionToolbar.add(btnOpen);
+
+        btnRestore.setText("Khôi phục bản này");
+        btnRestore.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRestoreActionPerformed(evt);
+            }
+        });
+        versionToolbar.add(btnRestore);
+
+        versionsTab.add(versionToolbar, java.awt.BorderLayout.NORTH);
+
+        versionTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Phiên bản", "Tên tệp", "Loại", "Dung lượng", "Người cập nhật", "Ngày tạo", "Ghi chú"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        versionScroll.setViewportView(versionTable);
+
+        versionsTab.add(versionScroll, java.awt.BorderLayout.CENTER);
+
+        tabs.addTab("Lịch sử phiên bản", versionsTab);
+
+        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
+
+        footerPanel.setBackground(new java.awt.Color(248, 250, 252));
+        footerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        footerPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 2));
+
+        btnClose.setText("Đóng");
+        btnClose.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCloseActionPerformed(evt);
+            }
+        });
+        footerPanel.add(btnClose);
+
+        getContentPane().add(footerPanel, java.awt.BorderLayout.SOUTH);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnUploadVersionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUploadVersionActionPerformed
+        UploadDocumentDialog dlg = new UploadDocumentDialog(this, document);
+        dlg.setVisible(true);
+        if (dlg.isUploaded()) {
+            changed = true;
+            loadVersions();
+        }
+    }//GEN-LAST:event_btnUploadVersionActionPerformed
+
+    private void btnDownloadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDownloadActionPerformed
         DocumentVersion v = getSelectedVersion();
-        if (v == null) return;
+        if (v == null) {
+            return;
+        }
         JFileChooser chooser = new JFileChooser();
         chooser.setSelectedFile(new java.io.File(v.getFileName()));
         if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -206,21 +344,25 @@ public class DocumentDetailDialog extends JDialog {
                 DialogUtils.error(this, ex.getMessage());
             }
         }
-    }
+    }//GEN-LAST:event_btnDownloadActionPerformed
 
-    private void openSelected() {
+    private void btnOpenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenActionPerformed
         DocumentVersion v = getSelectedVersion();
-        if (v == null) return;
+        if (v == null) {
+            return;
+        }
         try {
             FileUtils.openFile(v.getFilePath());
         } catch (Exception ex) {
             DialogUtils.warn(this, ex.getMessage());
         }
-    }
+    }//GEN-LAST:event_btnOpenActionPerformed
 
-    private void restoreSelected() {
+    private void btnRestoreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRestoreActionPerformed
         DocumentVersion v = getSelectedVersion();
-        if (v == null) return;
+        if (v == null) {
+            return;
+        }
         if (DialogUtils.confirm(this, "Khôi phục phiên bản v" + v.getVersionNumber() + " thành phiên bản mới nhất?")) {
             try {
                 ServiceFactory.getInstance().fileVersionService.restoreVersion(document.getDocumentId(), v.getVersionId());
@@ -231,9 +373,49 @@ public class DocumentDetailDialog extends JDialog {
                 DialogUtils.error(this, ex.getMessage());
             }
         }
-    }
+    }//GEN-LAST:event_btnRestoreActionPerformed
+
+    private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCloseActionPerformed
 
     public boolean isChanged() {
         return changed;
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnClose;
+    private javax.swing.JButton btnDownload;
+    private javax.swing.JButton btnOpen;
+    private javax.swing.JButton btnRestore;
+    private javax.swing.JButton btnUploadVersion;
+    private javax.swing.JPanel footerPanel;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JPanel infoTab;
+    private javax.swing.JLabel kCategory;
+    private javax.swing.JLabel kCode;
+    private javax.swing.JLabel kCreatedAt;
+    private javax.swing.JLabel kCreator;
+    private javax.swing.JLabel kDept;
+    private javax.swing.JLabel kDesc;
+    private javax.swing.JLabel kTitle;
+    private javax.swing.JLabel kUpdatedAt;
+    private javax.swing.JLabel lblStatusBadge;
+    private javax.swing.JLabel lblSub;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JTabbedPane tabs;
+    private javax.swing.JPanel titleBox;
+    private javax.swing.JLabel vCategory;
+    private javax.swing.JLabel vCode;
+    private javax.swing.JLabel vCreatedAt;
+    private javax.swing.JLabel vCreator;
+    private javax.swing.JLabel vDept;
+    private javax.swing.JLabel vDesc;
+    private javax.swing.JLabel vTitle;
+    private javax.swing.JLabel vUpdatedAt;
+    private javax.swing.JScrollPane versionScroll;
+    private javax.swing.JTable versionTable;
+    private javax.swing.JPanel versionToolbar;
+    private javax.swing.JPanel versionsTab;
+    // End of variables declaration//GEN-END:variables
 }

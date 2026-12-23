@@ -22,6 +22,13 @@
 mvn clean test
 ```
 
+## Mở tab `Design` kéo thả giao diện trong Apache NetBeans
+
+Toàn bộ **20 màn hình** (2 `JFrame`, 9 `JPanel`, 9 `JDialog`) đã có đủ cặp **`.java` + `.form`** chuẩn NetBeans GUI Builder:
+1. Mở **Apache NetBeans** → **File → Open Project...** → chọn `d:\java learning\doanmon`.
+2. Mở bất kỳ file nào trong `com.edms.view`, `com.edms.view.panels`, hoặc `com.edms.view.dialogs`.
+3. Chuyển sang tab **`Design`** phía trên khung code để kéo thả, đổi chữ/màu/cỡ chữ trực quan qua **Palette**, **Navigator**, **Properties**, hoặc bấm đúp vào nút để nhảy thẳng tới hàm xử lý sự kiện.
+
 ## Xem hướng dẫn đổ code JDBC (MySQL XAMPP)
 
 Xem chi tiết tại [HUONG_DAN_DO_CODE.md](HUONG_DAN_DO_CODE.md).

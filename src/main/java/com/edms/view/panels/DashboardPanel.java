@@ -4,119 +4,60 @@ import com.edms.model.Document;
 import com.edms.service.ReportService;
 import com.edms.service.ServiceFactory;
 import com.edms.utils.DateTimeUtils;
-import com.edms.view.components.KpiCard;
-import com.edms.view.components.PillBadgeCellRenderer;
-import com.edms.view.components.RoundedPanel;
-import com.edms.view.components.StyledTable;
-import com.edms.view.components.VectorIcons;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
+import com.edms.view.theme.UiStyler;
 import java.util.List;
 import java.util.Map;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import javax.swing.BorderFactory;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Phụ trách: Thành viên 6 (TV6) - Màn hình Tổng quan (Dashboard).
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class DashboardPanel extends JPanel implements RefreshablePanel {
-
-    private final KpiCard kpiTotalDocs = new KpiCard("Tổng tài liệu", "0", "Toàn hệ thống", AppColors.PRIMARY, VectorIcons.Type.DOCUMENT);
-    private final KpiCard kpiApproved = new KpiCard("Đã phê duyệt", "0", "Sẵn sàng tra cứu", AppColors.SUCCESS, VectorIcons.Type.CHECK);
-    private final KpiCard kpiPending = new KpiCard("Chờ phê duyệt", "0", "Cần xử lý sớm", AppColors.WARNING, VectorIcons.Type.BELL);
-    private final KpiCard kpiUsers = new KpiCard("Người dùng", "0", "Tài khoản trên hệ thống", AppColors.PURPLE, VectorIcons.Type.USERS);
-
-    private final DefaultTableModel recentModel;
-    private final DefaultTableModel categoryStatsModel;
+public class DashboardPanel extends javax.swing.JPanel implements RefreshablePanel {
 
     public DashboardPanel() {
-        setLayout(new BorderLayout(0, 18));
-        setBackground(AppColors.CONTENT_BG);
-        setBorder(new EmptyBorder(22, 24, 22, 24));
+        initComponents();
+        setupUi();
+        refreshData();
+    }
 
-        // Title
-        JPanel header = new JPanel(new GridLayout(2, 1, 0, 2));
-        header.setOpaque(false);
-        JLabel title = new JLabel("Tổng quan hệ thống");
-        title.setFont(AppFonts.PAGE_TITLE);
-        title.setForeground(AppColors.TEXT_PRIMARY);
-        JLabel sub = new JLabel("Theo dõi nhanh tình hình lưu trữ, phê duyệt và hoạt động tài liệu");
-        sub.setFont(AppFonts.SUBTITLE);
-        sub.setForeground(AppColors.TEXT_SECONDARY);
-        header.add(title);
-        header.add(sub);
+    private void setupUi() {
+        applyCardBorder(cardTotalDocs, 14, 18);
+        applyCardBorder(cardApproved, 14, 18);
+        applyCardBorder(cardPending, 14, 18);
+        applyCardBorder(cardUsers, 14, 18);
+        applyCardBorder(recentCard, 16, 18);
+        applyCardBorder(catCard, 16, 18);
 
-        // KPI row
-        JPanel kpiGrid = new JPanel(new GridLayout(1, 4, 14, 0));
-        kpiGrid.setOpaque(false);
-        kpiGrid.add(kpiTotalDocs);
-        kpiGrid.add(kpiApproved);
-        kpiGrid.add(kpiPending);
-        kpiGrid.add(kpiUsers);
-
-        JPanel topWrap = new JPanel(new BorderLayout(0, 16));
-        topWrap.setOpaque(false);
-        topWrap.add(header, BorderLayout.NORTH);
-        topWrap.add(kpiGrid, BorderLayout.CENTER);
-
-        // Tables area
-        RoundedPanel recentCard = new RoundedPanel(new BorderLayout(0, 10));
-        recentCard.setBorder(new EmptyBorder(16, 18, 16, 18));
-        JLabel recentTitle = new JLabel("Tài liệu cập nhật gần đây");
-        recentTitle.setFont(AppFonts.SECTION_TITLE);
-        recentTitle.setForeground(AppColors.TEXT_PRIMARY);
-        recentModel = new DefaultTableModel(new String[]{"Mã", "Tiêu đề", "Danh mục", "Trạng thái", "Ngày cập nhật"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        StyledTable recentTable = new StyledTable(recentModel);
-        recentTable.getColumnModel().getColumn(2).setCellRenderer(new PillBadgeCellRenderer(AppColors::categoryBadgeColor));
-        recentTable.getColumnModel().getColumn(3).setCellRenderer(new PillBadgeCellRenderer(AppColors::statusBadgeColor));
+        UiStyler.styleTable(recentTable);
+        UiStyler.setCategoryBadgeColumn(recentTable, 2);
+        UiStyler.setStatusBadgeColumn(recentTable, 3);
         recentTable.getColumnModel().getColumn(0).setPreferredWidth(95);
         recentTable.getColumnModel().getColumn(1).setPreferredWidth(240);
-        recentCard.add(recentTitle, BorderLayout.NORTH);
-        recentCard.add(StyledTable.wrap(recentTable), BorderLayout.CENTER);
 
-        RoundedPanel catCard = new RoundedPanel(new BorderLayout(0, 10));
-        catCard.setPreferredSize(new Dimension(300, 0));
-        catCard.setBorder(new EmptyBorder(16, 18, 16, 18));
-        JLabel catTitle = new JLabel("Phân bổ theo danh mục");
-        catTitle.setFont(AppFonts.SECTION_TITLE);
-        catTitle.setForeground(AppColors.TEXT_PRIMARY);
-        categoryStatsModel = new DefaultTableModel(new String[]{"Danh mục", "Số lượng"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        StyledTable catTable = new StyledTable(categoryStatsModel);
+        UiStyler.styleTable(catTable);
         catTable.getColumnModel().getColumn(1).setPreferredWidth(70);
-        catCard.add(catTitle, BorderLayout.NORTH);
-        catCard.add(StyledTable.wrap(catTable), BorderLayout.CENTER);
+    }
 
-        JPanel center = new JPanel(new BorderLayout(16, 0));
-        center.setOpaque(false);
-        center.add(recentCard, BorderLayout.CENTER);
-        center.add(catCard, BorderLayout.EAST);
-
-        add(topWrap, BorderLayout.NORTH);
-        add(center, BorderLayout.CENTER);
-        refreshData();
+    private void applyCardBorder(javax.swing.JPanel panel, int v, int h) {
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(v, h, v, h)
+        ));
     }
 
     @Override
     public void refreshData() {
         ServiceFactory sf = ServiceFactory.getInstance();
         ReportService.SummaryStats s = sf.reportService.getSummary();
-        kpiTotalDocs.setValue(String.valueOf(s.totalDocuments()));
-        kpiApproved.setValue(String.valueOf(s.approvedDocuments()));
-        kpiPending.setValue(String.valueOf(s.pendingDocuments()));
-        kpiUsers.setValue(String.valueOf(s.totalUsers()));
+        lblTotalDocsValue.setText(String.valueOf(s.totalDocuments()));
+        lblApprovedValue.setText(String.valueOf(s.approvedDocuments()));
+        lblPendingValue.setText(String.valueOf(s.pendingDocuments()));
+        lblUsersValue.setText(String.valueOf(s.totalUsers()));
 
+        DefaultTableModel recentModel = (DefaultTableModel) recentTable.getModel();
         recentModel.setRowCount(0);
         List<Document> docs = sf.documentService.findVisibleDocuments();
         for (int i = 0; i < Math.min(8, docs.size()); i++) {
@@ -130,9 +71,263 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
             });
         }
 
-        categoryStatsModel.setRowCount(0);
+        DefaultTableModel catModel = (DefaultTableModel) catTable.getModel();
+        catModel.setRowCount(0);
         for (Map.Entry<String, Long> e : sf.reportService.countByCategory(null, null).entrySet()) {
-            categoryStatsModel.addRow(new Object[]{e.getKey(), e.getValue()});
+            catModel.addRow(new Object[]{e.getKey(), e.getValue()});
         }
     }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        topPanel = new javax.swing.JPanel();
+        headerPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblSub = new javax.swing.JLabel();
+        kpiGrid = new javax.swing.JPanel();
+        cardTotalDocs = new javax.swing.JPanel();
+        lblKpi1Title = new javax.swing.JLabel();
+        lblTotalDocsValue = new javax.swing.JLabel();
+        lblKpi1Sub = new javax.swing.JLabel();
+        cardApproved = new javax.swing.JPanel();
+        lblKpi2Title = new javax.swing.JLabel();
+        lblApprovedValue = new javax.swing.JLabel();
+        lblKpi2Sub = new javax.swing.JLabel();
+        cardPending = new javax.swing.JPanel();
+        lblKpi3Title = new javax.swing.JLabel();
+        lblPendingValue = new javax.swing.JLabel();
+        lblKpi3Sub = new javax.swing.JLabel();
+        cardUsers = new javax.swing.JPanel();
+        lblKpi4Title = new javax.swing.JLabel();
+        lblUsersValue = new javax.swing.JLabel();
+        lblKpi4Sub = new javax.swing.JLabel();
+        centerPanel = new javax.swing.JPanel();
+        recentCard = new javax.swing.JPanel();
+        lblRecentTitle = new javax.swing.JLabel();
+        recentScroll = new javax.swing.JScrollPane();
+        recentTable = new javax.swing.JTable();
+        catCard = new javax.swing.JPanel();
+        lblCatTitle = new javax.swing.JLabel();
+        catScroll = new javax.swing.JScrollPane();
+        catTable = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(244, 246, 250));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setLayout(new java.awt.BorderLayout(0, 16));
+
+        topPanel.setOpaque(false);
+        topPanel.setLayout(new java.awt.BorderLayout(0, 14));
+
+        headerPanel.setOpaque(false);
+        headerPanel.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 23, 42));
+        lblTitle.setText("Tổng quan hệ thống");
+        headerPanel.add(lblTitle);
+
+        lblSub.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblSub.setForeground(new java.awt.Color(71, 85, 105));
+        lblSub.setText("Theo dõi nhanh tình hình lưu trữ, phê duyệt và hoạt động tài liệu");
+        headerPanel.add(lblSub);
+
+        topPanel.add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        kpiGrid.setOpaque(false);
+        kpiGrid.setLayout(new java.awt.GridLayout(1, 4, 14, 0));
+
+        cardTotalDocs.setBackground(new java.awt.Color(255, 255, 255));
+        cardTotalDocs.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        cardTotalDocs.setLayout(new java.awt.GridLayout(3, 1, 0, 4));
+
+        lblKpi1Title.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi1Title.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi1Title.setText("Tổng tài liệu");
+        cardTotalDocs.add(lblKpi1Title);
+
+        lblTotalDocsValue.setFont(new java.awt.Font("Segoe UI", 1, 26)); // NOI18N
+        lblTotalDocsValue.setForeground(new java.awt.Color(37, 99, 235));
+        lblTotalDocsValue.setText("0");
+        cardTotalDocs.add(lblTotalDocsValue);
+
+        lblKpi1Sub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblKpi1Sub.setForeground(new java.awt.Color(148, 163, 184));
+        lblKpi1Sub.setText("Toàn hệ thống");
+        cardTotalDocs.add(lblKpi1Sub);
+
+        kpiGrid.add(cardTotalDocs);
+
+        cardApproved.setBackground(new java.awt.Color(255, 255, 255));
+        cardApproved.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        cardApproved.setLayout(new java.awt.GridLayout(3, 1, 0, 4));
+
+        lblKpi2Title.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi2Title.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi2Title.setText("Đã phê duyệt");
+        cardApproved.add(lblKpi2Title);
+
+        lblApprovedValue.setFont(new java.awt.Font("Segoe UI", 1, 26)); // NOI18N
+        lblApprovedValue.setForeground(new java.awt.Color(22, 163, 74));
+        lblApprovedValue.setText("0");
+        cardApproved.add(lblApprovedValue);
+
+        lblKpi2Sub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblKpi2Sub.setForeground(new java.awt.Color(148, 163, 184));
+        lblKpi2Sub.setText("Sẵn sàng tra cứu");
+        cardApproved.add(lblKpi2Sub);
+
+        kpiGrid.add(cardApproved);
+
+        cardPending.setBackground(new java.awt.Color(255, 255, 255));
+        cardPending.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        cardPending.setLayout(new java.awt.GridLayout(3, 1, 0, 4));
+
+        lblKpi3Title.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi3Title.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi3Title.setText("Chờ phê duyệt");
+        cardPending.add(lblKpi3Title);
+
+        lblPendingValue.setFont(new java.awt.Font("Segoe UI", 1, 26)); // NOI18N
+        lblPendingValue.setForeground(new java.awt.Color(217, 119, 6));
+        lblPendingValue.setText("0");
+        cardPending.add(lblPendingValue);
+
+        lblKpi3Sub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblKpi3Sub.setForeground(new java.awt.Color(148, 163, 184));
+        lblKpi3Sub.setText("Cần xử lý sớm");
+        cardPending.add(lblKpi3Sub);
+
+        kpiGrid.add(cardPending);
+
+        cardUsers.setBackground(new java.awt.Color(255, 255, 255));
+        cardUsers.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        cardUsers.setLayout(new java.awt.GridLayout(3, 1, 0, 4));
+
+        lblKpi4Title.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi4Title.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi4Title.setText("Người dùng");
+        cardUsers.add(lblKpi4Title);
+
+        lblUsersValue.setFont(new java.awt.Font("Segoe UI", 1, 26)); // NOI18N
+        lblUsersValue.setForeground(new java.awt.Color(124, 58, 237));
+        lblUsersValue.setText("0");
+        cardUsers.add(lblUsersValue);
+
+        lblKpi4Sub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblKpi4Sub.setForeground(new java.awt.Color(148, 163, 184));
+        lblKpi4Sub.setText("Tài khoản trên hệ thống");
+        cardUsers.add(lblKpi4Sub);
+
+        kpiGrid.add(cardUsers);
+
+        topPanel.add(kpiGrid, java.awt.BorderLayout.CENTER);
+
+        add(topPanel, java.awt.BorderLayout.NORTH);
+
+        centerPanel.setOpaque(false);
+        centerPanel.setLayout(new java.awt.BorderLayout(16, 0));
+
+        recentCard.setBackground(new java.awt.Color(255, 255, 255));
+        recentCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        recentCard.setLayout(new java.awt.BorderLayout(0, 10));
+
+        lblRecentTitle.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblRecentTitle.setText("Tài liệu cập nhật gần đây");
+        recentCard.add(lblRecentTitle, java.awt.BorderLayout.NORTH);
+
+        recentTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Mã", "Tiêu đề", "Danh mục", "Trạng thái", "Ngày cập nhật"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        recentScroll.setViewportView(recentTable);
+
+        recentCard.add(recentScroll, java.awt.BorderLayout.CENTER);
+
+        centerPanel.add(recentCard, java.awt.BorderLayout.CENTER);
+
+        catCard.setBackground(new java.awt.Color(255, 255, 255));
+        catCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        catCard.setPreferredSize(new java.awt.Dimension(300, 0));
+        catCard.setLayout(new java.awt.BorderLayout(0, 10));
+
+        lblCatTitle.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblCatTitle.setText("Phân bổ theo danh mục");
+        catCard.add(lblCatTitle, java.awt.BorderLayout.NORTH);
+
+        catTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Danh mục", "Số lượng"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        catScroll.setViewportView(catTable);
+
+        catCard.add(catScroll, java.awt.BorderLayout.CENTER);
+
+        centerPanel.add(catCard, java.awt.BorderLayout.EAST);
+
+        add(centerPanel, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel cardApproved;
+    private javax.swing.JPanel cardPending;
+    private javax.swing.JPanel cardTotalDocs;
+    private javax.swing.JPanel cardUsers;
+    private javax.swing.JPanel catCard;
+    private javax.swing.JScrollPane catScroll;
+    private javax.swing.JTable catTable;
+    private javax.swing.JPanel centerPanel;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JPanel kpiGrid;
+    private javax.swing.JLabel lblApprovedValue;
+    private javax.swing.JLabel lblCatTitle;
+    private javax.swing.JLabel lblKpi1Sub;
+    private javax.swing.JLabel lblKpi1Title;
+    private javax.swing.JLabel lblKpi2Sub;
+    private javax.swing.JLabel lblKpi2Title;
+    private javax.swing.JLabel lblKpi3Sub;
+    private javax.swing.JLabel lblKpi3Title;
+    private javax.swing.JLabel lblKpi4Sub;
+    private javax.swing.JLabel lblKpi4Title;
+    private javax.swing.JLabel lblPendingValue;
+    private javax.swing.JLabel lblRecentTitle;
+    private javax.swing.JLabel lblSub;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblTotalDocsValue;
+    private javax.swing.JLabel lblUsersValue;
+    private javax.swing.JPanel recentCard;
+    private javax.swing.JScrollPane recentScroll;
+    private javax.swing.JTable recentTable;
+    private javax.swing.JPanel topPanel;
+    // End of variables declaration//GEN-END:variables
 }

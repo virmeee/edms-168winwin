@@ -4,105 +4,58 @@ import com.edms.service.ReportService;
 import com.edms.service.ServiceFactory;
 import com.edms.utils.CsvExporter;
 import com.edms.utils.DialogUtils;
-import com.edms.view.components.ActionButton;
-import com.edms.view.components.KpiCard;
-import com.edms.view.components.RoundedPanel;
-import com.edms.view.components.StyledTable;
 import com.edms.view.components.VectorIcons;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
+import com.edms.view.theme.UiStyler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import javax.swing.BorderFactory;
+import javax.swing.JFileChooser;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Phụ trách: Thành viên 6 (TV6) - Thống kê, báo cáo và xuất CSV UTF-8 mở thẳng Excel.
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class ReportPanel extends JPanel implements RefreshablePanel {
+public class ReportPanel extends javax.swing.JPanel implements RefreshablePanel {
 
-    private final JComboBox<String> reportTypeBox = new JComboBox<>(new String[]{
-            "Theo danh mục", "Theo phòng ban", "Theo trạng thái", "Theo người tạo"
-    });
-    private final KpiCard kpiDocs = new KpiCard("Tổng tài liệu", "0", "Tất cả trạng thái", AppColors.PRIMARY, VectorIcons.Type.DOCUMENT);
-    private final KpiCard kpiApproved = new KpiCard("Đã phê duyệt", "0", "Tài liệu hợp lệ", AppColors.SUCCESS, VectorIcons.Type.CHECK);
-    private final KpiCard kpiPending = new KpiCard("Chờ phê duyệt", "0", "Đang trong hàng đợi", AppColors.WARNING, VectorIcons.Type.BELL);
-    private final KpiCard kpiRejected = new KpiCard("Bị từ chối", "0", "Cần chỉnh sửa lại", AppColors.DANGER, VectorIcons.Type.TRASH);
-
-    private final DefaultTableModel model;
     private Map<String, Long> currentData = Map.of();
 
     public ReportPanel() {
-        setLayout(new BorderLayout(0, 16));
-        setBackground(AppColors.CONTENT_BG);
-        setBorder(new EmptyBorder(20, 24, 20, 24));
-
-        JPanel header = new JPanel(new GridLayout(2, 1, 0, 2));
-        header.setOpaque(false);
-        JLabel title = new JLabel("Báo cáo & Thống kê");
-        title.setFont(AppFonts.PAGE_TITLE);
-        title.setForeground(AppColors.TEXT_PRIMARY);
-        JLabel sub = new JLabel("Tổng hợp số liệu trực tiếp từ dữ liệu và xuất file CSV chuẩn UTF-8 cho Excel");
-        sub.setFont(AppFonts.SUBTITLE);
-        sub.setForeground(AppColors.TEXT_SECONDARY);
-        header.add(title);
-        header.add(sub);
-
-        JPanel kpis = new JPanel(new GridLayout(1, 4, 14, 0));
-        kpis.setOpaque(false);
-        kpis.add(kpiDocs);
-        kpis.add(kpiApproved);
-        kpis.add(kpiPending);
-        kpis.add(kpiRejected);
-
-        JPanel top = new JPanel(new BorderLayout(0, 14));
-        top.setOpaque(false);
-        top.add(header, BorderLayout.NORTH);
-        top.add(kpis, BorderLayout.CENTER);
-
-        RoundedPanel bar = new RoundedPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        JLabel lbl = new JLabel("Loại báo cáo:");
-        lbl.setFont(AppFonts.BODY_BOLD);
-        reportTypeBox.setPreferredSize(new Dimension(200, 34));
-        reportTypeBox.addActionListener(e -> loadTable());
-        JButton btnExport = ActionButton.primary("Xuất báo cáo CSV (Excel)", VectorIcons.Type.EXPORT);
-        btnExport.addActionListener(e -> exportCsv());
-        bar.add(lbl);
-        bar.add(reportTypeBox);
-        bar.add(btnExport);
-
-        model = new DefaultTableModel(new String[]{"Nhóm thống kê", "Số lượng tài liệu", "Tỷ lệ (%)"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        StyledTable table = new StyledTable(model);
-
-        RoundedPanel card = new RoundedPanel(new BorderLayout());
-        card.setBorder(new EmptyBorder(10, 10, 10, 10));
-        card.add(StyledTable.wrap(table), BorderLayout.CENTER);
-
-        JPanel body = new JPanel(new BorderLayout(0, 12));
-        body.setOpaque(false);
-        body.add(bar, BorderLayout.NORTH);
-        body.add(card, BorderLayout.CENTER);
-
-        add(top, BorderLayout.NORTH);
-        add(body, BorderLayout.CENTER);
+        initComponents();
+        setupUi();
         refreshData();
+    }
+
+    private void setupUi() {
+        applyCardBorder(cardDocs, 12, 16);
+        applyCardBorder(cardApproved, 12, 16);
+        applyCardBorder(cardPending, 12, 16);
+        applyCardBorder(cardRejected, 12, 16);
+        toolbarPanel.setBorder(BorderFactory.createLineBorder(AppColors.BORDER, 1, true));
+        tableCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        ));
+        UiStyler.stylePrimaryButton(btnExport, VectorIcons.Type.EXPORT);
+        UiStyler.styleTable(table);
+    }
+
+    private void applyCardBorder(javax.swing.JPanel p, int v, int h) {
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(v, h, v, h)
+        ));
     }
 
     @Override
     public void refreshData() {
         ReportService.SummaryStats s = ServiceFactory.getInstance().reportService.getSummary();
-        kpiDocs.setValue(String.valueOf(s.totalDocuments()));
-        kpiApproved.setValue(String.valueOf(s.approvedDocuments()));
-        kpiPending.setValue(String.valueOf(s.pendingDocuments()));
-        kpiRejected.setValue(String.valueOf(s.rejectedDocuments()));
+        lblDocsVal.setText(String.valueOf(s.totalDocuments()));
+        lblApprovedVal.setText(String.valueOf(s.approvedDocuments()));
+        lblPendingVal.setText(String.valueOf(s.pendingDocuments()));
+        lblRejectedVal.setText(String.valueOf(s.rejectedDocuments()));
         loadTable();
     }
 
@@ -115,6 +68,7 @@ public class ReportPanel extends JPanel implements RefreshablePanel {
             default -> rs.countByCategory(null, null);
         };
         long total = currentData.values().stream().mapToLong(Long::longValue).sum();
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);
         for (Map.Entry<String, Long> e : currentData.entrySet()) {
             String pct = total == 0 ? "0.0%" : String.format("%.1f%%", (e.getValue() * 100.0) / total);
@@ -122,7 +76,199 @@ public class ReportPanel extends JPanel implements RefreshablePanel {
         }
     }
 
-    private void exportCsv() {
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        topPanel = new javax.swing.JPanel();
+        headerPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblSub = new javax.swing.JLabel();
+        kpiGrid = new javax.swing.JPanel();
+        cardDocs = new javax.swing.JPanel();
+        lblKpi1 = new javax.swing.JLabel();
+        lblDocsVal = new javax.swing.JLabel();
+        cardApproved = new javax.swing.JPanel();
+        lblKpi2 = new javax.swing.JLabel();
+        lblApprovedVal = new javax.swing.JLabel();
+        cardPending = new javax.swing.JPanel();
+        lblKpi3 = new javax.swing.JLabel();
+        lblPendingVal = new javax.swing.JLabel();
+        cardRejected = new javax.swing.JPanel();
+        lblKpi4 = new javax.swing.JLabel();
+        lblRejectedVal = new javax.swing.JLabel();
+        bodyPanel = new javax.swing.JPanel();
+        toolbarPanel = new javax.swing.JPanel();
+        lblType = new javax.swing.JLabel();
+        reportTypeBox = new javax.swing.JComboBox<>();
+        btnExport = new javax.swing.JButton();
+        tableCard = new javax.swing.JPanel();
+        tableScroll = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(244, 246, 250));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setLayout(new java.awt.BorderLayout(0, 16));
+
+        topPanel.setOpaque(false);
+        topPanel.setLayout(new java.awt.BorderLayout(0, 14));
+
+        headerPanel.setOpaque(false);
+        headerPanel.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 23, 42));
+        lblTitle.setText("Báo cáo & Thống kê");
+        headerPanel.add(lblTitle);
+
+        lblSub.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblSub.setForeground(new java.awt.Color(71, 85, 105));
+        lblSub.setText("Tổng hợp số liệu và xuất file CSV chuẩn UTF-8 cho Microsoft Excel");
+        headerPanel.add(lblSub);
+
+        topPanel.add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        kpiGrid.setOpaque(false);
+        kpiGrid.setLayout(new java.awt.GridLayout(1, 4, 14, 0));
+
+        cardDocs.setBackground(new java.awt.Color(255, 255, 255));
+        cardDocs.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        cardDocs.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblKpi1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi1.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi1.setText("Tổng tài liệu");
+        cardDocs.add(lblKpi1);
+
+        lblDocsVal.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblDocsVal.setForeground(new java.awt.Color(37, 99, 235));
+        lblDocsVal.setText("0");
+        cardDocs.add(lblDocsVal);
+
+        kpiGrid.add(cardDocs);
+
+        cardApproved.setBackground(new java.awt.Color(255, 255, 255));
+        cardApproved.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        cardApproved.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblKpi2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi2.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi2.setText("Đã phê duyệt");
+        cardApproved.add(lblKpi2);
+
+        lblApprovedVal.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblApprovedVal.setForeground(new java.awt.Color(22, 163, 74));
+        lblApprovedVal.setText("0");
+        cardApproved.add(lblApprovedVal);
+
+        kpiGrid.add(cardApproved);
+
+        cardPending.setBackground(new java.awt.Color(255, 255, 255));
+        cardPending.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        cardPending.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblKpi3.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi3.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi3.setText("Chờ phê duyệt");
+        cardPending.add(lblKpi3);
+
+        lblPendingVal.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblPendingVal.setForeground(new java.awt.Color(217, 119, 6));
+        lblPendingVal.setText("0");
+        cardPending.add(lblPendingVal);
+
+        kpiGrid.add(cardPending);
+
+        cardRejected.setBackground(new java.awt.Color(255, 255, 255));
+        cardRejected.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        cardRejected.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblKpi4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblKpi4.setForeground(new java.awt.Color(71, 85, 105));
+        lblKpi4.setText("Bị từ chối");
+        cardRejected.add(lblKpi4);
+
+        lblRejectedVal.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblRejectedVal.setForeground(new java.awt.Color(220, 38, 38));
+        lblRejectedVal.setText("0");
+        cardRejected.add(lblRejectedVal);
+
+        kpiGrid.add(cardRejected);
+
+        topPanel.add(kpiGrid, java.awt.BorderLayout.CENTER);
+
+        add(topPanel, java.awt.BorderLayout.NORTH);
+
+        bodyPanel.setOpaque(false);
+        bodyPanel.setLayout(new java.awt.BorderLayout(0, 12));
+
+        toolbarPanel.setBackground(new java.awt.Color(255, 255, 255));
+        toolbarPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 10));
+
+        lblType.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblType.setText("Loại báo cáo:");
+        toolbarPanel.add(lblType);
+
+        reportTypeBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Theo danh mục", "Theo phòng ban", "Theo trạng thái", "Theo người tạo" }));
+        reportTypeBox.setPreferredSize(new java.awt.Dimension(200, 34));
+        reportTypeBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                reportTypeBoxActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(reportTypeBox);
+
+        btnExport.setBackground(new java.awt.Color(37, 99, 235));
+        btnExport.setForeground(new java.awt.Color(255, 255, 255));
+        btnExport.setText("Xuất báo cáo CSV (Excel)");
+        btnExport.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExportActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(btnExport);
+
+        bodyPanel.add(toolbarPanel, java.awt.BorderLayout.NORTH);
+
+        tableCard.setBackground(new java.awt.Color(255, 255, 255));
+        tableCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        tableCard.setLayout(new java.awt.BorderLayout());
+
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Nhóm thống kê", "Số lượng tài liệu", "Tỷ lệ (%)"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tableScroll.setViewportView(table);
+
+        tableCard.add(tableScroll, java.awt.BorderLayout.CENTER);
+
+        bodyPanel.add(tableCard, java.awt.BorderLayout.CENTER);
+
+        add(bodyPanel, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void reportTypeBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_reportTypeBoxActionPerformed
+        loadTable();
+    }//GEN-LAST:event_reportTypeBoxActionPerformed
+
+    private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
         JFileChooser chooser = new JFileChooser();
         chooser.setSelectedFile(new java.io.File("bao_cao_edms_168winwin.csv"));
         if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -140,5 +286,33 @@ public class ReportPanel extends JPanel implements RefreshablePanel {
                 DialogUtils.error(this, ex.getMessage());
             }
         }
-    }
+    }//GEN-LAST:event_btnExportActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel bodyPanel;
+    private javax.swing.JButton btnExport;
+    private javax.swing.JPanel cardApproved;
+    private javax.swing.JPanel cardDocs;
+    private javax.swing.JPanel cardPending;
+    private javax.swing.JPanel cardRejected;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JPanel kpiGrid;
+    private javax.swing.JLabel lblApprovedVal;
+    private javax.swing.JLabel lblDocsVal;
+    private javax.swing.JLabel lblKpi1;
+    private javax.swing.JLabel lblKpi2;
+    private javax.swing.JLabel lblKpi3;
+    private javax.swing.JLabel lblKpi4;
+    private javax.swing.JLabel lblPendingVal;
+    private javax.swing.JLabel lblRejectedVal;
+    private javax.swing.JLabel lblSub;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblType;
+    private javax.swing.JComboBox<String> reportTypeBox;
+    private javax.swing.JTable table;
+    private javax.swing.JPanel tableCard;
+    private javax.swing.JScrollPane tableScroll;
+    private javax.swing.JPanel toolbarPanel;
+    private javax.swing.JPanel topPanel;
+    // End of variables declaration//GEN-END:variables
 }

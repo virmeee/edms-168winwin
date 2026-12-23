@@ -11,10 +11,7 @@ import com.edms.utils.DateTimeUtils;
 import com.edms.utils.DialogUtils;
 import com.edms.utils.FileUtils;
 import com.edms.utils.SessionManager;
-import com.edms.view.components.ActionButton;
-import com.edms.view.components.PillBadgeCellRenderer;
 import com.edms.view.components.RoundedPanel;
-import com.edms.view.components.StyledTable;
 import com.edms.view.components.VectorIcons;
 import com.edms.view.dialogs.CategoryFormDialog;
 import com.edms.view.dialogs.DocumentDetailDialog;
@@ -23,231 +20,88 @@ import com.edms.view.dialogs.ShareDocumentDialog;
 import com.edms.view.dialogs.UploadDocumentDialog;
 import com.edms.view.theme.AppColors;
 import com.edms.view.theme.AppFonts;
-import java.awt.*;
+import com.edms.view.theme.UiStyler;
+import java.awt.BorderLayout;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Phụ trách: Thành viên 2 (TV2 - Quản lý tài liệu) & Thành viên 3 (TV3 - Tải lên/tải xuống/phiên bản).
- * Thiết kế bám sát bố cục ảnh mẫu: Cây danh mục bên trái, thẻ thư mục nhanh, bảng pill badge màu.
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form): mở tab Design để chỉnh sửa trực quan.
  */
-public class DocumentPanel extends JPanel implements RefreshablePanel {
-
-    private final JLabel countLabel = new JLabel("0 tài liệu được tìm thấy");
-    private final JPanel categoryTreeList = new JPanel();
-    private final JPanel quickFoldersPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-    private final JTextField searchField = new JTextField();
-    private final JComboBox<Object> statusFilter = new JComboBox<>();
-    private final DefaultTableModel tableModel;
-    private final StyledTable table;
-
-    private final JButton btnAddDoc;
-    private final JButton btnUpload;
-    private final JButton btnEdit;
-    private final JButton btnSubmit;
-    private final JButton btnArchive;
-    private final JButton btnNewCat;
+public class DocumentPanel extends javax.swing.JPanel implements RefreshablePanel {
 
     private Integer selectedCategoryId = null;
     private List<Document> currentDocs = new ArrayList<>();
 
     public DocumentPanel() {
-        setLayout(new BorderLayout(0, 14));
-        setBackground(AppColors.CONTENT_BG);
-        setBorder(new EmptyBorder(20, 24, 20, 24));
+        initComponents();
+        setupUi();
+        refreshData();
+    }
 
-        // Header giống ảnh mẫu
-        JPanel header = new JPanel(new BorderLayout(12, 0));
-        header.setOpaque(false);
-        JPanel titleBox = new JPanel(new GridLayout(2, 1, 0, 2));
-        titleBox.setOpaque(false);
-        JLabel title = new JLabel("Tài liệu");
-        title.setFont(AppFonts.PAGE_TITLE);
-        title.setForeground(AppColors.TEXT_PRIMARY);
-        countLabel.setFont(AppFonts.SUBTITLE);
-        countLabel.setForeground(AppColors.TEXT_SECONDARY);
-        titleBox.add(title);
-        titleBox.add(countLabel);
+    private void setupUi() {
+        catPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                new EmptyBorder(14, 12, 12, 12)
+        ));
+        searchBar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                new EmptyBorder(10, 12, 10, 12)
+        ));
+        tableCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                new EmptyBorder(10, 10, 10, 10)
+        ));
+        rowActions.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER));
 
-        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
-        rightActions.setOpaque(false);
-        JButton btnExport = ActionButton.secondary("Xuất CSV", VectorIcons.Type.EXPORT);
-        btnExport.addActionListener(e -> exportCsv());
+        UiStyler.styleSecondaryButton(btnExport, VectorIcons.Type.EXPORT);
+        UiStyler.styleSecondaryButton(btnAddDoc, VectorIcons.Type.PLUS);
+        UiStyler.stylePrimaryButton(btnUpload, VectorIcons.Type.UPLOAD);
+        UiStyler.styleSecondaryButton(btnNewCat, VectorIcons.Type.PLUS);
+        UiStyler.styleSecondaryButton(btnFilter, VectorIcons.Type.FILTER);
 
-        btnAddDoc = ActionButton.secondary("Thêm tài liệu", VectorIcons.Type.PLUS);
-        btnAddDoc.addActionListener(e -> {
-            DocumentFormDialog dlg = new DocumentFormDialog(SwingUtilities.getWindowAncestor(this), null);
-            dlg.setVisible(true);
-            if (dlg.isSaved()) {
-                refreshData();
-            }
-        });
+        UiStyler.styleSecondaryButton(btnDetail, VectorIcons.Type.EYE);
+        UiStyler.styleSecondaryButton(btnDownload, VectorIcons.Type.DOWNLOAD);
+        UiStyler.styleSecondaryButton(btnEdit, VectorIcons.Type.EDIT);
+        UiStyler.styleSecondaryButton(btnSubmit, VectorIcons.Type.CHECK);
+        UiStyler.styleSecondaryButton(btnShare, VectorIcons.Type.SHARE);
+        UiStyler.styleDangerButton(btnArchive, VectorIcons.Type.TRASH);
 
-        btnUpload = ActionButton.primary("Tải lên tài liệu", VectorIcons.Type.UPLOAD);
-        btnUpload.addActionListener(e -> {
-            Document preselected = getSelectedDocumentQuietly();
-            UploadDocumentDialog dlg = new UploadDocumentDialog(SwingUtilities.getWindowAncestor(this), preselected);
-            dlg.setVisible(true);
-            if (dlg.isUploaded()) {
-                refreshData();
-            }
-        });
-
-        rightActions.add(btnExport);
-        rightActions.add(btnAddDoc);
-        rightActions.add(btnUpload);
-        header.add(titleBox, BorderLayout.WEST);
-        header.add(rightActions, BorderLayout.EAST);
-
-        // Cột danh mục bên trái
-        RoundedPanel catPanel = new RoundedPanel(new BorderLayout(0, 8));
-        catPanel.setPreferredSize(new Dimension(225, 0));
-        catPanel.setBorder(new EmptyBorder(14, 12, 12, 12));
-        JLabel catHeading = new JLabel("DANH MỤC");
-        catHeading.setFont(AppFonts.TINY_BOLD);
-        catHeading.setForeground(AppColors.TEXT_MUTED);
-        catHeading.setBorder(new EmptyBorder(0, 6, 4, 0));
-
-        categoryTreeList.setLayout(new BoxLayout(categoryTreeList, BoxLayout.Y_AXIS));
-        categoryTreeList.setOpaque(false);
-        JScrollPane catScroll = new JScrollPane(categoryTreeList);
-        catScroll.setBorder(null);
-        catScroll.getViewport().setOpaque(false);
-        catScroll.setOpaque(false);
-
-        btnNewCat = ActionButton.secondary("Danh mục mới", VectorIcons.Type.PLUS);
-        btnNewCat.addActionListener(e -> {
-            CategoryFormDialog dlg = new CategoryFormDialog(SwingUtilities.getWindowAncestor(this), null);
-            dlg.setVisible(true);
-            if (dlg.isSaved()) {
-                refreshData();
-            }
-        });
-        catPanel.add(catHeading, BorderLayout.NORTH);
-        catPanel.add(catScroll, BorderLayout.CENTER);
-        catPanel.add(btnNewCat, BorderLayout.SOUTH);
-
-        // Vùng bên phải: Tìm kiếm + Thư mục nhanh + Bảng + Thanh thao tác
-        JPanel mainRight = new JPanel(new BorderLayout(0, 12));
-        mainRight.setOpaque(false);
-
-        RoundedPanel searchBar = new RoundedPanel(new BorderLayout(10, 0));
-        searchBar.setBorder(new EmptyBorder(10, 12, 10, 12));
-        searchField.setFont(AppFonts.BODY);
-        searchField.putClientProperty("JTextField.placeholderText", "Tìm kiếm theo mã, tên tài liệu, mô tả hoặc người tạo...");
-        searchField.setPreferredSize(new Dimension(300, 34));
-        searchField.addActionListener(e -> loadDocuments());
+        UiStyler.styleTextField(searchField, "Tìm kiếm theo mã, tên tài liệu, mô tả hoặc người tạo...", VectorIcons.Type.SEARCH);
 
         statusFilter.addItem("Tất cả trạng thái");
         for (DocumentStatus st : DocumentStatus.values()) {
             statusFilter.addItem(st);
         }
-        statusFilter.setPreferredSize(new Dimension(165, 34));
-        statusFilter.addActionListener(e -> loadDocuments());
 
-        JButton btnFilter = ActionButton.secondary("Lọc", VectorIcons.Type.FILTER);
-        btnFilter.addActionListener(e -> loadDocuments());
-
-        JPanel filterRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        filterRight.setOpaque(false);
-        filterRight.add(statusFilter);
-        filterRight.add(btnFilter);
-        searchBar.add(searchField, BorderLayout.CENTER);
-        searchBar.add(filterRight, BorderLayout.EAST);
-
-        // Hàng thẻ thư mục nhanh
-        JPanel folderWrap = new JPanel(new BorderLayout(0, 6));
-        folderWrap.setOpaque(false);
-        JLabel folderLbl = new JLabel("THƯ MỤC NHANH");
-        folderLbl.setFont(AppFonts.TINY_BOLD);
-        folderLbl.setForeground(AppColors.TEXT_MUTED);
-        quickFoldersPanel.setOpaque(false);
-        folderWrap.add(folderLbl, BorderLayout.NORTH);
-        folderWrap.add(quickFoldersPanel, BorderLayout.CENTER);
-
-        JPanel topRight = new JPanel(new BorderLayout(0, 10));
-        topRight.setOpaque(false);
-        topRight.add(searchBar, BorderLayout.NORTH);
-        topRight.add(folderWrap, BorderLayout.CENTER);
-
-        // Bảng tài liệu
-        String[] cols = {"Mã & Tên tài liệu", "Danh mục", "Trạng thái", "Dung lượng", "Người tạo", "Cập nhật", "Phiên bản"};
-        tableModel = new DefaultTableModel(cols, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        table = new StyledTable(tableModel);
+        UiStyler.styleTable(table);
         table.getColumnModel().getColumn(0).setPreferredWidth(270);
         table.getColumnModel().getColumn(1).setPreferredWidth(145);
-        table.getColumnModel().getColumn(1).setCellRenderer(new PillBadgeCellRenderer(AppColors::categoryBadgeColor));
+        UiStyler.setCategoryBadgeColumn(table, 1);
         table.getColumnModel().getColumn(2).setPreferredWidth(125);
-        table.getColumnModel().getColumn(2).setCellRenderer(new PillBadgeCellRenderer(AppColors::statusBadgeColor));
+        UiStyler.setStatusBadgeColumn(table, 2);
         table.getColumnModel().getColumn(3).setPreferredWidth(85);
         table.getColumnModel().getColumn(4).setPreferredWidth(130);
         table.getColumnModel().getColumn(5).setPreferredWidth(95);
         table.getColumnModel().getColumn(6).setPreferredWidth(70);
-
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2 && table.getSelectedModelRow() >= 0) {
-                    openDetail();
-                }
-            }
-        });
-
-        // Thanh hành động theo dòng
-        RoundedPanel rowActions = new RoundedPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
-        JButton btnDetail = ActionButton.secondary("Xem chi tiết & Phiên bản", VectorIcons.Type.EYE);
-        btnDetail.addActionListener(e -> openDetail());
-
-        JButton btnDownload = ActionButton.secondary("Tải xuống", VectorIcons.Type.DOWNLOAD);
-        btnDownload.addActionListener(e -> downloadLatest());
-
-        btnEdit = ActionButton.secondary("Sửa", VectorIcons.Type.EDIT);
-        btnEdit.addActionListener(e -> editSelected());
-
-        btnSubmit = ActionButton.secondary("Gửi duyệt", VectorIcons.Type.CHECK);
-        btnSubmit.addActionListener(e -> submitSelected());
-
-        JButton btnShare = ActionButton.secondary("Chia sẻ", VectorIcons.Type.SHARE);
-        btnShare.addActionListener(e -> shareSelected());
-
-        btnArchive = ActionButton.danger("Ngừng sử dụng", VectorIcons.Type.TRASH);
-        btnArchive.addActionListener(e -> archiveSelected());
-
-        rowActions.add(btnDetail);
-        rowActions.add(btnDownload);
-        rowActions.add(btnEdit);
-        rowActions.add(btnSubmit);
-        rowActions.add(btnShare);
-        rowActions.add(btnArchive);
-
-        RoundedPanel tableCard = new RoundedPanel(new BorderLayout(0, 8));
-        tableCard.setBorder(new EmptyBorder(10, 10, 10, 10));
-        tableCard.add(StyledTable.wrap(table), BorderLayout.CENTER);
-        tableCard.add(rowActions, BorderLayout.SOUTH);
-
-        mainRight.add(topRight, BorderLayout.NORTH);
-        mainRight.add(tableCard, BorderLayout.CENTER);
-
-        JPanel body = new JPanel(new BorderLayout(16, 0));
-        body.setOpaque(false);
-        body.add(catPanel, BorderLayout.WEST);
-        body.add(mainRight, BorderLayout.CENTER);
-
-        add(header, BorderLayout.NORTH);
-        add(body, BorderLayout.CENTER);
-
-        refreshData();
     }
 
     @Override
@@ -275,7 +129,6 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
         List<Document> allVisible = sf.documentService.findVisibleDocuments();
         List<Category> cats = sf.categoryService.findAll();
 
-        // Nút "Tất cả"
         addCategoryTreeItem(null, "Tất cả tài liệu", allVisible.size(), false);
 
         for (Category c : cats) {
@@ -361,9 +214,10 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
         DocumentStatus st = (stObj instanceof DocumentStatus ds) ? ds : null;
         currentDocs = ServiceFactory.getInstance().documentService.search(
                 searchField.getText().trim(), selectedCategoryId, null, st, null, null);
-        tableModel.setRowCount(0);
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
         for (Document d : currentDocs) {
-            tableModel.addRow(new Object[]{
+            model.addRow(new Object[]{
                     d.getDocumentCode() + " — " + d.getTitle(),
                     d.getCategoryName(),
                     d.getStatus().getDisplayName(),
@@ -377,7 +231,7 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
     }
 
     private Document getSelectedDocumentQuietly() {
-        int row = table.getSelectedModelRow();
+        int row = UiStyler.getSelectedModelRow(table);
         if (row < 0 || row >= currentDocs.size()) {
             return null;
         }
@@ -394,7 +248,9 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
 
     private void openDetail() {
         Document d = requireSelectedDocument();
-        if (d == null) return;
+        if (d == null) {
+            return;
+        }
         DocumentDetailDialog dlg = new DocumentDetailDialog(SwingUtilities.getWindowAncestor(this), d);
         dlg.setVisible(true);
         if (dlg.isChanged()) {
@@ -402,19 +258,355 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
         }
     }
 
-    private void editSelected() {
-        Document d = requireSelectedDocument();
-        if (d == null) return;
-        DocumentFormDialog dlg = new DocumentFormDialog(SwingUtilities.getWindowAncestor(this), d);
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        headerPanel = new javax.swing.JPanel();
+        titleBox = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        countLabel = new javax.swing.JLabel();
+        rightActions = new javax.swing.JPanel();
+        btnExport = new javax.swing.JButton();
+        btnAddDoc = new javax.swing.JButton();
+        btnUpload = new javax.swing.JButton();
+        bodyPanel = new javax.swing.JPanel();
+        catPanel = new javax.swing.JPanel();
+        catHeading = new javax.swing.JLabel();
+        catScroll = new javax.swing.JScrollPane();
+        categoryTreeList = new javax.swing.JPanel();
+        btnNewCat = new javax.swing.JButton();
+        mainRight = new javax.swing.JPanel();
+        topRight = new javax.swing.JPanel();
+        searchBar = new javax.swing.JPanel();
+        searchField = new javax.swing.JTextField();
+        filterRight = new javax.swing.JPanel();
+        statusFilter = new javax.swing.JComboBox<>();
+        btnFilter = new javax.swing.JButton();
+        folderWrap = new javax.swing.JPanel();
+        folderLbl = new javax.swing.JLabel();
+        quickFoldersPanel = new javax.swing.JPanel();
+        tableCard = new javax.swing.JPanel();
+        tableScroll = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
+        rowActions = new javax.swing.JPanel();
+        btnDetail = new javax.swing.JButton();
+        btnDownload = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnSubmit = new javax.swing.JButton();
+        btnShare = new javax.swing.JButton();
+        btnArchive = new javax.swing.JButton();
+
+        setBackground(new java.awt.Color(244, 246, 250));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setLayout(new java.awt.BorderLayout(0, 14));
+
+        headerPanel.setOpaque(false);
+        headerPanel.setLayout(new java.awt.BorderLayout(12, 0));
+
+        titleBox.setOpaque(false);
+        titleBox.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 23, 42));
+        lblTitle.setText("Tài liệu");
+        titleBox.add(lblTitle);
+
+        countLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        countLabel.setForeground(new java.awt.Color(71, 85, 105));
+        countLabel.setText("0 tài liệu được tìm thấy");
+        titleBox.add(countLabel);
+
+        headerPanel.add(titleBox, java.awt.BorderLayout.WEST);
+
+        rightActions.setOpaque(false);
+        rightActions.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 4));
+
+        btnExport.setText("Xuất CSV");
+        btnExport.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExportActionPerformed(evt);
+            }
+        });
+        rightActions.add(btnExport);
+
+        btnAddDoc.setText("Thêm tài liệu");
+        btnAddDoc.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddDocActionPerformed(evt);
+            }
+        });
+        rightActions.add(btnAddDoc);
+
+        btnUpload.setBackground(new java.awt.Color(37, 99, 235));
+        btnUpload.setForeground(new java.awt.Color(255, 255, 255));
+        btnUpload.setText("Tải lên tài liệu");
+        btnUpload.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUploadActionPerformed(evt);
+            }
+        });
+        rightActions.add(btnUpload);
+
+        headerPanel.add(rightActions, java.awt.BorderLayout.EAST);
+
+        add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        bodyPanel.setOpaque(false);
+        bodyPanel.setLayout(new java.awt.BorderLayout(16, 0));
+
+        catPanel.setBackground(new java.awt.Color(255, 255, 255));
+        catPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 12, 12, 12));
+        catPanel.setPreferredSize(new java.awt.Dimension(225, 0));
+        catPanel.setLayout(new java.awt.BorderLayout(0, 8));
+
+        catHeading.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
+        catHeading.setForeground(new java.awt.Color(148, 163, 184));
+        catHeading.setText("DANH MỤC");
+        catPanel.add(catHeading, java.awt.BorderLayout.NORTH);
+
+        catScroll.setBorder(null);
+        catScroll.setOpaque(false);
+
+        categoryTreeList.setBackground(new java.awt.Color(255, 255, 255));
+        categoryTreeList.setLayout(new javax.swing.BoxLayout(categoryTreeList, javax.swing.BoxLayout.Y_AXIS));
+        catScroll.setViewportView(categoryTreeList);
+
+        catPanel.add(catScroll, java.awt.BorderLayout.CENTER);
+
+        btnNewCat.setText("Danh mục mới");
+        btnNewCat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNewCatActionPerformed(evt);
+            }
+        });
+        catPanel.add(btnNewCat, java.awt.BorderLayout.SOUTH);
+
+        bodyPanel.add(catPanel, java.awt.BorderLayout.WEST);
+
+        mainRight.setOpaque(false);
+        mainRight.setLayout(new java.awt.BorderLayout(0, 12));
+
+        topRight.setOpaque(false);
+        topRight.setLayout(new java.awt.BorderLayout(0, 10));
+
+        searchBar.setBackground(new java.awt.Color(255, 255, 255));
+        searchBar.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        searchBar.setLayout(new java.awt.BorderLayout(10, 0));
+
+        searchField.setPreferredSize(new java.awt.Dimension(300, 34));
+        searchField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                searchFieldActionPerformed(evt);
+            }
+        });
+        searchBar.add(searchField, java.awt.BorderLayout.CENTER);
+
+        filterRight.setOpaque(false);
+        filterRight.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 6, 0));
+
+        statusFilter.setPreferredSize(new java.awt.Dimension(165, 34));
+        statusFilter.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                statusFilterActionPerformed(evt);
+            }
+        });
+        filterRight.add(statusFilter);
+
+        btnFilter.setText("Lọc");
+        btnFilter.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnFilterActionPerformed(evt);
+            }
+        });
+        filterRight.add(btnFilter);
+
+        searchBar.add(filterRight, java.awt.BorderLayout.EAST);
+
+        topRight.add(searchBar, java.awt.BorderLayout.NORTH);
+
+        folderWrap.setOpaque(false);
+        folderWrap.setLayout(new java.awt.BorderLayout(0, 6));
+
+        folderLbl.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
+        folderLbl.setForeground(new java.awt.Color(148, 163, 184));
+        folderLbl.setText("THƯ MỤC NHANH");
+        folderWrap.add(folderLbl, java.awt.BorderLayout.NORTH);
+
+        quickFoldersPanel.setOpaque(false);
+        quickFoldersPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 0));
+        folderWrap.add(quickFoldersPanel, java.awt.BorderLayout.CENTER);
+
+        topRight.add(folderWrap, java.awt.BorderLayout.CENTER);
+
+        mainRight.add(topRight, java.awt.BorderLayout.NORTH);
+
+        tableCard.setBackground(new java.awt.Color(255, 255, 255));
+        tableCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        tableCard.setLayout(new java.awt.BorderLayout(0, 8));
+
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Mã & Tên tài liệu", "Danh mục", "Trạng thái", "Dung lượng", "Người tạo", "Cập nhật", "Phiên bản"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableMouseClicked(evt);
+            }
+        });
+        tableScroll.setViewportView(table);
+
+        tableCard.add(tableScroll, java.awt.BorderLayout.CENTER);
+
+        rowActions.setBackground(new java.awt.Color(248, 250, 252));
+        rowActions.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 8));
+
+        btnDetail.setText("Xem chi tiết & Phiên bản");
+        btnDetail.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDetailActionPerformed(evt);
+            }
+        });
+        rowActions.add(btnDetail);
+
+        btnDownload.setText("Tải xuống");
+        btnDownload.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDownloadActionPerformed(evt);
+            }
+        });
+        rowActions.add(btnDownload);
+
+        btnEdit.setText("Sửa");
+        btnEdit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditActionPerformed(evt);
+            }
+        });
+        rowActions.add(btnEdit);
+
+        btnSubmit.setText("Gửi duyệt");
+        btnSubmit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSubmitActionPerformed(evt);
+            }
+        });
+        rowActions.add(btnSubmit);
+
+        btnShare.setText("Chia sẻ");
+        btnShare.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnShareActionPerformed(evt);
+            }
+        });
+        rowActions.add(btnShare);
+
+        btnArchive.setBackground(new java.awt.Color(254, 226, 226));
+        btnArchive.setForeground(new java.awt.Color(220, 38, 38));
+        btnArchive.setText("Ngừng sử dụng");
+        btnArchive.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnArchiveActionPerformed(evt);
+            }
+        });
+        rowActions.add(btnArchive);
+
+        tableCard.add(rowActions, java.awt.BorderLayout.SOUTH);
+
+        mainRight.add(tableCard, java.awt.BorderLayout.CENTER);
+
+        bodyPanel.add(mainRight, java.awt.BorderLayout.CENTER);
+
+        add(bodyPanel, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new java.io.File("danh_sach_tai_lieu.csv"));
+        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                List<String> headers = List.of("Mã tài liệu", "Tiêu đề", "Danh mục", "Phòng ban", "Trạng thái", "Người tạo", "Cập nhật");
+                List<List<String>> rows = currentDocs.stream().map(d -> List.of(
+                        d.getDocumentCode(), d.getTitle(), d.getCategoryName(), d.getDepartmentName(),
+                        d.getStatus().getDisplayName(), d.getCreatedByName(), DateTimeUtils.formatDate(d.getUpdatedAt())
+                )).toList();
+                CsvExporter.export(chooser.getSelectedFile().toPath(), headers, rows);
+                DialogUtils.info(this, "Xuất CSV thành công (UTF-8 mở chuẩn Excel)!");
+            } catch (Exception ex) {
+                DialogUtils.error(this, ex.getMessage());
+            }
+        }
+    }//GEN-LAST:event_btnExportActionPerformed
+
+    private void btnAddDocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddDocActionPerformed
+        DocumentFormDialog dlg = new DocumentFormDialog(SwingUtilities.getWindowAncestor(this), null);
         dlg.setVisible(true);
         if (dlg.isSaved()) {
             refreshData();
         }
-    }
+    }//GEN-LAST:event_btnAddDocActionPerformed
 
-    private void downloadLatest() {
+    private void btnUploadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUploadActionPerformed
+        Document preselected = getSelectedDocumentQuietly();
+        UploadDocumentDialog dlg = new UploadDocumentDialog(SwingUtilities.getWindowAncestor(this), preselected);
+        dlg.setVisible(true);
+        if (dlg.isUploaded()) {
+            refreshData();
+        }
+    }//GEN-LAST:event_btnUploadActionPerformed
+
+    private void btnNewCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNewCatActionPerformed
+        CategoryFormDialog dlg = new CategoryFormDialog(SwingUtilities.getWindowAncestor(this), null);
+        dlg.setVisible(true);
+        if (dlg.isSaved()) {
+            refreshData();
+        }
+    }//GEN-LAST:event_btnNewCatActionPerformed
+
+    private void searchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchFieldActionPerformed
+        loadDocuments();
+    }//GEN-LAST:event_searchFieldActionPerformed
+
+    private void statusFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_statusFilterActionPerformed
+        loadDocuments();
+    }//GEN-LAST:event_statusFilterActionPerformed
+
+    private void btnFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterActionPerformed
+        loadDocuments();
+    }//GEN-LAST:event_btnFilterActionPerformed
+
+    private void tableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableMouseClicked
+        if (evt.getClickCount() == 2 && UiStyler.getSelectedModelRow(table) >= 0) {
+            openDetail();
+        }
+    }//GEN-LAST:event_tableMouseClicked
+
+    private void btnDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailActionPerformed
+        openDetail();
+    }//GEN-LAST:event_btnDetailActionPerformed
+
+    private void btnDownloadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDownloadActionPerformed
         Document d = requireSelectedDocument();
-        if (d == null) return;
+        if (d == null) {
+            return;
+        }
         ServiceFactory sf = ServiceFactory.getInstance();
         Optional<DocumentVersion> latest = sf.fileVersionService.findLatestVersion(d.getDocumentId());
         if (latest.isEmpty()) {
@@ -432,13 +624,29 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
                 DialogUtils.error(this, ex.getMessage());
             }
         }
-    }
+    }//GEN-LAST:event_btnDownloadActionPerformed
 
-    private void submitSelected() {
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
         Document d = requireSelectedDocument();
-        if (d == null) return;
+        if (d == null) {
+            return;
+        }
+        DocumentFormDialog dlg = new DocumentFormDialog(SwingUtilities.getWindowAncestor(this), d);
+        dlg.setVisible(true);
+        if (dlg.isSaved()) {
+            refreshData();
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnSubmitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitActionPerformed
+        Document d = requireSelectedDocument();
+        if (d == null) {
+            return;
+        }
         String note = JOptionPane.showInputDialog(this, "Ghi chú gửi phê duyệt:", "Gửi duyệt tài liệu", JOptionPane.PLAIN_MESSAGE);
-        if (note == null) return;
+        if (note == null) {
+            return;
+        }
         try {
             ServiceFactory.getInstance().approvalService.submitForApproval(d.getDocumentId(), note);
             DialogUtils.info(this, "Đã gửi yêu cầu phê duyệt!");
@@ -446,18 +654,22 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
         } catch (Exception ex) {
             DialogUtils.error(this, ex.getMessage());
         }
-    }
+    }//GEN-LAST:event_btnSubmitActionPerformed
 
-    private void shareSelected() {
+    private void btnShareActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShareActionPerformed
         Document d = requireSelectedDocument();
-        if (d == null) return;
+        if (d == null) {
+            return;
+        }
         ShareDocumentDialog dlg = new ShareDocumentDialog(SwingUtilities.getWindowAncestor(this), d);
         dlg.setVisible(true);
-    }
+    }//GEN-LAST:event_btnShareActionPerformed
 
-    private void archiveSelected() {
+    private void btnArchiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnArchiveActionPerformed
         Document d = requireSelectedDocument();
-        if (d == null) return;
+        if (d == null) {
+            return;
+        }
         if (DialogUtils.confirm(this, "Chuyển tài liệu " + d.getDocumentCode() + " sang trạng thái Ngừng sử dụng?")) {
             try {
                 ServiceFactory.getInstance().documentService.archive(d.getDocumentId());
@@ -466,23 +678,42 @@ public class DocumentPanel extends JPanel implements RefreshablePanel {
                 DialogUtils.error(this, ex.getMessage());
             }
         }
-    }
+    }//GEN-LAST:event_btnArchiveActionPerformed
 
-    private void exportCsv() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new java.io.File("danh_sach_tai_lieu.csv"));
-        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-            try {
-                List<String> headers = List.of("Mã tài liệu", "Tiêu đề", "Danh mục", "Phòng ban", "Trạng thái", "Người tạo", "Cập nhật");
-                List<List<String>> rows = currentDocs.stream().map(d -> List.of(
-                        d.getDocumentCode(), d.getTitle(), d.getCategoryName(), d.getDepartmentName(),
-                        d.getStatus().getDisplayName(), d.getCreatedByName(), DateTimeUtils.formatDate(d.getUpdatedAt())
-                )).toList();
-                CsvExporter.export(chooser.getSelectedFile().toPath(), headers, rows);
-                DialogUtils.info(this, "Xuất CSV thành công (UTF-8 mở chuẩn Excel)!");
-            } catch (Exception ex) {
-                DialogUtils.error(this, ex.getMessage());
-            }
-        }
-    }
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel bodyPanel;
+    private javax.swing.JButton btnAddDoc;
+    private javax.swing.JButton btnArchive;
+    private javax.swing.JButton btnDetail;
+    private javax.swing.JButton btnDownload;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnExport;
+    private javax.swing.JButton btnFilter;
+    private javax.swing.JButton btnNewCat;
+    private javax.swing.JButton btnShare;
+    private javax.swing.JButton btnSubmit;
+    private javax.swing.JButton btnUpload;
+    private javax.swing.JLabel catHeading;
+    private javax.swing.JPanel catPanel;
+    private javax.swing.JScrollPane catScroll;
+    private javax.swing.JPanel categoryTreeList;
+    private javax.swing.JLabel countLabel;
+    private javax.swing.JPanel filterRight;
+    private javax.swing.JLabel folderLbl;
+    private javax.swing.JPanel folderWrap;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel mainRight;
+    private javax.swing.JPanel quickFoldersPanel;
+    private javax.swing.JPanel rightActions;
+    private javax.swing.JPanel rowActions;
+    private javax.swing.JPanel searchBar;
+    private javax.swing.JTextField searchField;
+    private javax.swing.JComboBox<Object> statusFilter;
+    private javax.swing.JTable table;
+    private javax.swing.JPanel tableCard;
+    private javax.swing.JScrollPane tableScroll;
+    private javax.swing.JPanel titleBox;
+    private javax.swing.JPanel topRight;
+    // End of variables declaration//GEN-END:variables
 }

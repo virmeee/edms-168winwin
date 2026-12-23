@@ -5,83 +5,40 @@ import com.edms.service.ServiceFactory;
 import com.edms.utils.DateTimeUtils;
 import com.edms.utils.DialogUtils;
 import com.edms.utils.SessionManager;
-import com.edms.view.components.ActionButton;
-import com.edms.view.components.PillBadgeCellRenderer;
-import com.edms.view.components.RoundedPanel;
-import com.edms.view.components.StyledTable;
 import com.edms.view.components.VectorIcons;
 import com.edms.view.dialogs.ApprovalActionDialog;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
+import com.edms.view.theme.UiStyler;
 import java.util.List;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import javax.swing.BorderFactory;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Phụ trách: Thành viên 5 (TV5) - Quy trình phê duyệt tài liệu.
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class ApprovalPanel extends JPanel implements RefreshablePanel {
+public class ApprovalPanel extends javax.swing.JPanel implements RefreshablePanel {
 
-    private final JComboBox<String> statusBox = new JComboBox<>(new String[]{"Tất cả", "PENDING", "APPROVED", "REJECTED"});
-    private final DefaultTableModel model;
-    private final StyledTable table;
-    private final JButton btnProcess;
     private List<Approval> items = List.of();
 
     public ApprovalPanel() {
-        setLayout(new BorderLayout(0, 14));
-        setBackground(AppColors.CONTENT_BG);
-        setBorder(new EmptyBorder(20, 24, 20, 24));
-
-        JPanel header = new JPanel(new GridLayout(2, 1, 0, 2));
-        header.setOpaque(false);
-        JLabel title = new JLabel("Quy trình phê duyệt");
-        title.setFont(AppFonts.PAGE_TITLE);
-        title.setForeground(AppColors.TEXT_PRIMARY);
-        JLabel sub = new JLabel("Theo dõi hàng đợi chờ duyệt, lịch sử phê duyệt và lý do từ chối");
-        sub.setFont(AppFonts.SUBTITLE);
-        sub.setForeground(AppColors.TEXT_SECONDARY);
-        header.add(title);
-        header.add(sub);
-
-        RoundedPanel bar = new RoundedPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        JLabel lbl = new JLabel("Lọc trạng thái:");
-        lbl.setFont(AppFonts.BODY_BOLD);
-        statusBox.setPreferredSize(new Dimension(150, 34));
-        statusBox.addActionListener(e -> loadData());
-        btnProcess = ActionButton.primary("Xử lý phê duyệt", VectorIcons.Type.CHECK);
-        btnProcess.addActionListener(e -> processSelected());
-        JButton btnRefresh = ActionButton.secondary("Làm mới", VectorIcons.Type.REFRESH);
-        btnRefresh.addActionListener(e -> loadData());
-        bar.add(lbl);
-        bar.add(statusBox);
-        bar.add(btnProcess);
-        bar.add(btnRefresh);
-
-        model = new DefaultTableModel(new String[]{"ID", "Mã tài liệu", "Tiêu đề", "Người gửi", "Người duyệt", "Trạng thái", "Ngày gửi", "Nhận xét"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        table = new StyledTable(model);
-        table.getColumnModel().getColumn(0).setPreferredWidth(45);
-        table.getColumnModel().getColumn(5).setCellRenderer(new PillBadgeCellRenderer(AppColors::statusBadgeColor));
-
-        RoundedPanel tableCard = new RoundedPanel(new BorderLayout());
-        tableCard.setBorder(new EmptyBorder(10, 10, 10, 10));
-        tableCard.add(StyledTable.wrap(table), BorderLayout.CENTER);
-
-        JPanel body = new JPanel(new BorderLayout(0, 12));
-        body.setOpaque(false);
-        body.add(bar, BorderLayout.NORTH);
-        body.add(tableCard, BorderLayout.CENTER);
-
-        add(header, BorderLayout.NORTH);
-        add(body, BorderLayout.CENTER);
+        initComponents();
+        setupUi();
         refreshData();
+    }
+
+    private void setupUi() {
+        toolbarPanel.setBorder(BorderFactory.createLineBorder(AppColors.BORDER, 1, true));
+        tableCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        ));
+        UiStyler.stylePrimaryButton(btnProcess, VectorIcons.Type.CHECK);
+        UiStyler.styleSecondaryButton(btnRefresh, VectorIcons.Type.REFRESH);
+        UiStyler.styleTable(table);
+        table.getColumnModel().getColumn(0).setPreferredWidth(45);
+        UiStyler.setStatusBadgeColumn(table, 5);
     }
 
     @Override
@@ -93,6 +50,7 @@ public class ApprovalPanel extends JPanel implements RefreshablePanel {
     private void loadData() {
         String st = (String) statusBox.getSelectedItem();
         items = ServiceFactory.getInstance().approvalService.findByStatus(st);
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);
         for (Approval a : items) {
             String viStatus = switch (a.getStatus()) {
@@ -108,8 +66,121 @@ public class ApprovalPanel extends JPanel implements RefreshablePanel {
         }
     }
 
-    private void processSelected() {
-        int row = table.getSelectedModelRow();
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        headerPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblSub = new javax.swing.JLabel();
+        bodyPanel = new javax.swing.JPanel();
+        toolbarPanel = new javax.swing.JPanel();
+        lblFilter = new javax.swing.JLabel();
+        statusBox = new javax.swing.JComboBox<>();
+        btnProcess = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+        tableCard = new javax.swing.JPanel();
+        tableScroll = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(244, 246, 250));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setLayout(new java.awt.BorderLayout(0, 14));
+
+        headerPanel.setOpaque(false);
+        headerPanel.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 23, 42));
+        lblTitle.setText("Quy trình phê duyệt");
+        headerPanel.add(lblTitle);
+
+        lblSub.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblSub.setForeground(new java.awt.Color(71, 85, 105));
+        lblSub.setText("Theo dõi hàng đợi chờ duyệt, lịch sử phê duyệt và lý do từ chối");
+        headerPanel.add(lblSub);
+
+        add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        bodyPanel.setOpaque(false);
+        bodyPanel.setLayout(new java.awt.BorderLayout(0, 12));
+
+        toolbarPanel.setBackground(new java.awt.Color(255, 255, 255));
+        toolbarPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 10));
+
+        lblFilter.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblFilter.setText("Lọc trạng thái:");
+        toolbarPanel.add(lblFilter);
+
+        statusBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "PENDING", "APPROVED", "REJECTED" }));
+        statusBox.setPreferredSize(new java.awt.Dimension(150, 34));
+        statusBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                statusBoxActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(statusBox);
+
+        btnProcess.setBackground(new java.awt.Color(37, 99, 235));
+        btnProcess.setForeground(new java.awt.Color(255, 255, 255));
+        btnProcess.setText("Xử lý phê duyệt");
+        btnProcess.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProcessActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(btnProcess);
+
+        btnRefresh.setText("Làm mới");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(btnRefresh);
+
+        bodyPanel.add(toolbarPanel, java.awt.BorderLayout.NORTH);
+
+        tableCard.setBackground(new java.awt.Color(255, 255, 255));
+        tableCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        tableCard.setLayout(new java.awt.BorderLayout());
+
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID", "Mã tài liệu", "Tiêu đề", "Người gửi", "Người duyệt", "Trạng thái", "Ngày gửi", "Nhận xét"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tableScroll.setViewportView(table);
+
+        tableCard.add(tableScroll, java.awt.BorderLayout.CENTER);
+
+        bodyPanel.add(tableCard, java.awt.BorderLayout.CENTER);
+
+        add(bodyPanel, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void statusBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_statusBoxActionPerformed
+        loadData();
+    }//GEN-LAST:event_statusBoxActionPerformed
+
+    private void btnProcessActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessActionPerformed
+        int row = UiStyler.getSelectedModelRow(table);
         if (row < 0) {
             DialogUtils.warn(this, "Vui lòng chọn yêu cầu cần xử lý.");
             return;
@@ -124,5 +195,24 @@ public class ApprovalPanel extends JPanel implements RefreshablePanel {
         if (dlg.isProcessed()) {
             loadData();
         }
-    }
+    }//GEN-LAST:event_btnProcessActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        loadData();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel bodyPanel;
+    private javax.swing.JButton btnProcess;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblFilter;
+    private javax.swing.JLabel lblSub;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JComboBox<String> statusBox;
+    private javax.swing.JTable table;
+    private javax.swing.JPanel tableCard;
+    private javax.swing.JScrollPane tableScroll;
+    private javax.swing.JPanel toolbarPanel;
+    // End of variables declaration//GEN-END:variables
 }

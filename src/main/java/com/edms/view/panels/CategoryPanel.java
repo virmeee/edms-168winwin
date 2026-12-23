@@ -4,84 +4,46 @@ import com.edms.model.Category;
 import com.edms.service.ServiceFactory;
 import com.edms.utils.DateTimeUtils;
 import com.edms.utils.DialogUtils;
-import com.edms.view.components.ActionButton;
-import com.edms.view.components.RoundedPanel;
-import com.edms.view.components.StyledTable;
 import com.edms.view.components.VectorIcons;
 import com.edms.view.dialogs.CategoryFormDialog;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
+import com.edms.view.theme.UiStyler;
 import java.util.List;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import javax.swing.BorderFactory;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Phụ trách: Thành viên 2 (TV2) - Quản lý danh mục tài liệu (2 cấp cha/con).
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class CategoryPanel extends JPanel implements RefreshablePanel {
+public class CategoryPanel extends javax.swing.JPanel implements RefreshablePanel {
 
-    private final DefaultTableModel model;
-    private final StyledTable table;
     private List<Category> categories = List.of();
 
     public CategoryPanel() {
-        setLayout(new BorderLayout(0, 14));
-        setBackground(AppColors.CONTENT_BG);
-        setBorder(new EmptyBorder(20, 24, 20, 24));
-
-        JPanel header = new JPanel(new GridLayout(2, 1, 0, 2));
-        header.setOpaque(false);
-        JLabel title = new JLabel("Quản lý danh mục");
-        title.setFont(AppFonts.PAGE_TITLE);
-        title.setForeground(AppColors.TEXT_PRIMARY);
-        JLabel sub = new JLabel("Hỗ trợ tối đa 2 cấp (Danh mục cha → Danh mục con), tự động kiểm tra ràng buộc khi xóa");
-        sub.setFont(AppFonts.SUBTITLE);
-        sub.setForeground(AppColors.TEXT_SECONDARY);
-        header.add(title);
-        header.add(sub);
-
-        RoundedPanel bar = new RoundedPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        JButton btnAdd = ActionButton.primary("Thêm danh mục", VectorIcons.Type.PLUS);
-        btnAdd.addActionListener(e -> openForm(null));
-        JButton btnEdit = ActionButton.secondary("Sửa", VectorIcons.Type.EDIT);
-        btnEdit.addActionListener(e -> {
-            Category c = getSelected();
-            if (c != null) openForm(c);
-        });
-        JButton btnDelete = ActionButton.danger("Xóa", VectorIcons.Type.TRASH);
-        btnDelete.addActionListener(e -> deleteSelected());
-        bar.add(btnAdd);
-        bar.add(btnEdit);
-        bar.add(btnDelete);
-
-        model = new DefaultTableModel(new String[]{"ID", "Tên danh mục", "Danh mục cha", "Mô tả", "Người tạo", "Ngày tạo"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        table = new StyledTable(model);
-        table.getColumnModel().getColumn(0).setPreferredWidth(45);
-
-        RoundedPanel card = new RoundedPanel(new BorderLayout());
-        card.setBorder(new EmptyBorder(10, 10, 10, 10));
-        card.add(StyledTable.wrap(table), BorderLayout.CENTER);
-
-        JPanel body = new JPanel(new BorderLayout(0, 12));
-        body.setOpaque(false);
-        body.add(bar, BorderLayout.NORTH);
-        body.add(card, BorderLayout.CENTER);
-
-        add(header, BorderLayout.NORTH);
-        add(body, BorderLayout.CENTER);
+        initComponents();
+        setupUi();
         refreshData();
+    }
+
+    private void setupUi() {
+        toolbarPanel.setBorder(BorderFactory.createLineBorder(AppColors.BORDER, 1, true));
+        tableCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppColors.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        ));
+        UiStyler.stylePrimaryButton(btnAdd, VectorIcons.Type.PLUS);
+        UiStyler.styleSecondaryButton(btnEdit, VectorIcons.Type.EDIT);
+        UiStyler.styleDangerButton(btnDelete, VectorIcons.Type.TRASH);
+        UiStyler.styleTable(table);
+        table.getColumnModel().getColumn(0).setPreferredWidth(45);
     }
 
     @Override
     public void refreshData() {
         categories = ServiceFactory.getInstance().categoryService.findAll();
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);
         for (Category c : categories) {
             model.addRow(new Object[]{
@@ -96,7 +58,7 @@ public class CategoryPanel extends JPanel implements RefreshablePanel {
     }
 
     private Category getSelected() {
-        int row = table.getSelectedModelRow();
+        int row = UiStyler.getSelectedModelRow(table);
         if (row < 0) {
             DialogUtils.warn(this, "Vui lòng chọn một danh mục.");
             return null;
@@ -107,12 +69,132 @@ public class CategoryPanel extends JPanel implements RefreshablePanel {
     private void openForm(Category cat) {
         CategoryFormDialog dlg = new CategoryFormDialog(SwingUtilities.getWindowAncestor(this), cat);
         dlg.setVisible(true);
-        if (dlg.isSaved()) refreshData();
+        if (dlg.isSaved()) {
+            refreshData();
+        }
     }
 
-    private void deleteSelected() {
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        headerPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblSub = new javax.swing.JLabel();
+        bodyPanel = new javax.swing.JPanel();
+        toolbarPanel = new javax.swing.JPanel();
+        btnAdd = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
+        tableCard = new javax.swing.JPanel();
+        tableScroll = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(244, 246, 250));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setLayout(new java.awt.BorderLayout(0, 14));
+
+        headerPanel.setOpaque(false);
+        headerPanel.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 23, 42));
+        lblTitle.setText("Quản lý danh mục");
+        headerPanel.add(lblTitle);
+
+        lblSub.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblSub.setForeground(new java.awt.Color(71, 85, 105));
+        lblSub.setText("Hỗ trợ tối đa 2 cấp (Danh mục cha → Danh mục con), tự động kiểm tra ràng buộc khi xóa");
+        headerPanel.add(lblSub);
+
+        add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        bodyPanel.setOpaque(false);
+        bodyPanel.setLayout(new java.awt.BorderLayout(0, 12));
+
+        toolbarPanel.setBackground(new java.awt.Color(255, 255, 255));
+        toolbarPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 10));
+
+        btnAdd.setBackground(new java.awt.Color(37, 99, 235));
+        btnAdd.setForeground(new java.awt.Color(255, 255, 255));
+        btnAdd.setText("Thêm danh mục");
+        btnAdd.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(btnAdd);
+
+        btnEdit.setText("Sửa");
+        btnEdit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(btnEdit);
+
+        btnDelete.setBackground(new java.awt.Color(254, 226, 226));
+        btnDelete.setForeground(new java.awt.Color(220, 38, 38));
+        btnDelete.setText("Xóa");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
+        toolbarPanel.add(btnDelete);
+
+        bodyPanel.add(toolbarPanel, java.awt.BorderLayout.NORTH);
+
+        tableCard.setBackground(new java.awt.Color(255, 255, 255));
+        tableCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        tableCard.setLayout(new java.awt.BorderLayout());
+
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID", "Tên danh mục", "Danh mục cha", "Mô tả", "Người tạo", "Ngày tạo"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tableScroll.setViewportView(table);
+
+        tableCard.add(tableScroll, java.awt.BorderLayout.CENTER);
+
+        bodyPanel.add(tableCard, java.awt.BorderLayout.CENTER);
+
+        add(bodyPanel, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        openForm(null);
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
         Category c = getSelected();
-        if (c == null) return;
+        if (c != null) {
+            openForm(c);
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        Category c = getSelected();
+        if (c == null) {
+            return;
+        }
         if (DialogUtils.confirm(this, "Bạn có chắc muốn xóa danh mục \"" + c.getCategoryName() + "\"?")) {
             try {
                 ServiceFactory.getInstance().categoryService.delete(c.getCategoryId());
@@ -121,5 +203,19 @@ public class CategoryPanel extends JPanel implements RefreshablePanel {
                 DialogUtils.error(this, ex.getMessage());
             }
         }
-    }
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel bodyPanel;
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblSub;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JTable table;
+    private javax.swing.JPanel tableCard;
+    private javax.swing.JScrollPane tableScroll;
+    private javax.swing.JPanel toolbarPanel;
+    // End of variables declaration//GEN-END:variables
 }

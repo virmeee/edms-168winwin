@@ -55,8 +55,15 @@ Mở file mẫu **`src/main/java/com/edms/repository/jdbc/JdbcDepartmentReposito
 
 ---
 
-## 5. Quy tắc Git chống xung đột cho cả nhóm
+## 5. Quy tắc chỉnh sửa file `.form` trong NetBeans & Git
+
+- Toàn bộ **20 màn hình** (`LoginFrame`, `MainFrame`, 9 `Panel`, 9 `Dialog`) đều có cặp **`.java` + `.form`** chỉ dùng component chuẩn `javax.swing.*` để mở tab **`Design`** trong Apache NetBeans không lỗi.
+- **Cách sửa giao diện**: Mở file `.java` trong NetBeans → bấm tab **`Design`** → chỉnh trực tiếp trên **Palette / Properties / Navigator**, hoặc bấm đúp nút để sửa code xử lý sự kiện.
+- **Không sửa tay** đoạn code nằm trong khối `initComponents()` (`//GEN-BEGIN:initComponents` ... `//GEN-END:initComponents`) — hãy chỉnh trong tab `Design`. Nếu cần gắn icon vector hoặc style FlatLaf/badge bảng, sửa trong hàm `setupUi()` hoặc `com.edms.view.theme.UiStyler`.
+- **Khi commit Git**: LUÔN commit **cả 2 file `Xxx.java` và `Xxx.form` đi cùng nhau**. Không sửa `.form` thuộc phân hệ của thành viên khác trên cùng một nhánh.
+
+## 6. Quy tắc Git chống xung đột cho cả nhóm
 
 - Mỗi thành viên làm trên nhánh riêng (`feature/tv2-document`, `feature/tv4-share`, ...).
-- **Không tự ý sửa** `MainFrame.java`, `pom.xml`, `schema_mysql.sql` nếu chưa báo Lead (TV1).
-- Chạy `mvn clean test` trước khi mở Pull Request để đảm bảo code biên dịch sạch và qua hết test.
+- **Không tự ý sửa** `MainFrame.java`/`.form`, `pom.xml`, `schema_mysql.sql` nếu chưa báo Lead (TV1).
+- Chạy `mvn clean test` (hoặc bấm `Test` trong NetBeans) trước khi mở Pull Request để đảm bảo cả 20 file `.form` hợp lệ và qua hết kiểm thử.

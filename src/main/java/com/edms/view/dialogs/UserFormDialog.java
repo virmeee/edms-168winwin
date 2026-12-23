@@ -5,35 +5,36 @@ import com.edms.model.Role;
 import com.edms.model.User;
 import com.edms.service.ServiceFactory;
 import com.edms.utils.DialogUtils;
-import com.edms.view.components.ActionButton;
 import com.edms.view.theme.AppColors;
-import com.edms.view.theme.AppFonts;
-import java.awt.*;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import com.edms.view.theme.UiStyler;
+import java.awt.Window;
+import javax.swing.BorderFactory;
 
 /**
  * Phụ trách: Thành viên 1 (TV1) - Thêm / Sửa tài khoản người dùng.
+ * Đã chuyển sang NetBeans GUI Builder (.java + .form).
  */
-public class UserFormDialog extends JDialog {
+public class UserFormDialog extends javax.swing.JDialog {
 
     private final User editingUser;
-    private final JTextField usernameField = new JTextField(20);
-    private final JPasswordField passwordField = new JPasswordField(20);
-    private final JTextField fullNameField = new JTextField(20);
-    private final JTextField emailField = new JTextField(20);
-    private final JTextField phoneField = new JTextField(20);
-    private final JComboBox<Department> deptBox = new JComboBox<>();
-    private final JComboBox<Role> roleBox = new JComboBox<>();
     private boolean saved = false;
 
     public UserFormDialog(Window owner, User userToEdit) {
         super(owner, userToEdit == null ? "Thêm tài khoản mới" : "Cập nhật tài khoản", ModalityType.APPLICATION_MODAL);
         this.editingUser = userToEdit;
-        setSize(460, userToEdit == null ? 410 : 370);
+        initComponents();
+        setupUi(owner);
+    }
+
+    private void setupUi(Window owner) {
+        setSize(470, 410);
         setLocationRelativeTo(owner);
-        setResizable(false);
-        getContentPane().setBackground(AppColors.SURFACE);
+        footerPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)
+        ));
+        UiStyler.styleSecondaryButton(btnCancel, null);
+        UiStyler.stylePrimaryButton(btnSave, null);
 
         ServiceFactory sf = ServiceFactory.getInstance();
         for (Department d : sf.departmentService.findAll()) {
@@ -43,65 +44,23 @@ public class UserFormDialog extends JDialog {
             roleBox.addItem(r);
         }
 
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(false);
-        form.setBorder(new EmptyBorder(18, 22, 12, 22));
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(6, 4, 6, 4);
-        g.fill = GridBagConstraints.HORIZONTAL;
-
-        int row = 0;
-        addRow(form, g, row++, "Tên đăng nhập *:", usernameField);
-        if (editingUser == null) {
-            addRow(form, g, row++, "Mật khẩu *:", passwordField);
-        }
-        addRow(form, g, row++, "Họ và tên *:", fullNameField);
-        addRow(form, g, row++, "Email *:", emailField);
-        addRow(form, g, row++, "Số điện thoại:", phoneField);
-        addRow(form, g, row++, "Phòng ban:", deptBox);
-        addRow(form, g, row, "Vai trò:", roleBox);
-
         if (editingUser != null) {
             usernameField.setText(editingUser.getUsername());
             usernameField.setEnabled(false);
+            lblPassword.setText("Mật khẩu (bỏ qua):");
+            passwordField.setEnabled(false);
             fullNameField.setText(editingUser.getFullName());
             emailField.setText(editingUser.getEmail());
             phoneField.setText(editingUser.getPhone() == null ? "" : editingUser.getPhone());
             selectDepartment(editingUser.getDepartmentId());
             selectRole(editingUser.getRoleId());
         }
-
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
-        footer.setBackground(AppColors.SURFACE_ALT);
-        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, AppColors.BORDER));
-
-        JButton btnCancel = ActionButton.secondary("Hủy", null);
-        btnCancel.addActionListener(e -> dispose());
-        JButton btnSave = ActionButton.primary("Lưu tài khoản", null);
-        btnSave.addActionListener(e -> onSave());
-        footer.add(btnCancel);
-        footer.add(btnSave);
-
-        add(form, BorderLayout.CENTER);
-        add(footer, BorderLayout.SOUTH);
-    }
-
-    private void addRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent field) {
-        g.gridx = 0;
-        g.gridy = row;
-        g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(AppFonts.BODY_BOLD);
-        lbl.setForeground(AppColors.TEXT_SECONDARY);
-        panel.add(lbl, g);
-        g.gridx = 1;
-        g.weightx = 1;
-        field.setPreferredSize(new Dimension(240, 32));
-        panel.add(field, g);
     }
 
     private void selectDepartment(Integer deptId) {
-        if (deptId == null) return;
+        if (deptId == null) {
+            return;
+        }
         for (int i = 0; i < deptBox.getItemCount(); i++) {
             if (deptBox.getItemAt(i).getDepartmentId() == deptId) {
                 deptBox.setSelectedIndex(i);
@@ -119,7 +78,111 @@ public class UserFormDialog extends JDialog {
         }
     }
 
-    private void onSave() {
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        formPanel = new javax.swing.JPanel();
+        lblUsername = new javax.swing.JLabel();
+        usernameField = new javax.swing.JTextField();
+        lblPassword = new javax.swing.JLabel();
+        passwordField = new javax.swing.JPasswordField();
+        lblFullName = new javax.swing.JLabel();
+        fullNameField = new javax.swing.JTextField();
+        lblEmail = new javax.swing.JLabel();
+        emailField = new javax.swing.JTextField();
+        lblPhone = new javax.swing.JLabel();
+        phoneField = new javax.swing.JTextField();
+        lblDept = new javax.swing.JLabel();
+        deptBox = new javax.swing.JComboBox<>();
+        lblRole = new javax.swing.JLabel();
+        roleBox = new javax.swing.JComboBox<>();
+        footerPanel = new javax.swing.JPanel();
+        btnCancel = new javax.swing.JButton();
+        btnSave = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Thông tin tài khoản");
+        setResizable(false);
+
+        formPanel.setBackground(new java.awt.Color(255, 255, 255));
+        formPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 24, 14, 24));
+        formPanel.setLayout(new java.awt.GridLayout(7, 2, 10, 10));
+
+        lblUsername.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblUsername.setText("Tên đăng nhập *:");
+        formPanel.add(lblUsername);
+        formPanel.add(usernameField);
+
+        lblPassword.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblPassword.setText("Mật khẩu *:");
+        formPanel.add(lblPassword);
+        formPanel.add(passwordField);
+
+        lblFullName.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblFullName.setText("Họ và tên *:");
+        formPanel.add(lblFullName);
+        formPanel.add(fullNameField);
+
+        lblEmail.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblEmail.setText("Email *:");
+        formPanel.add(lblEmail);
+        formPanel.add(emailField);
+
+        lblPhone.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblPhone.setText("Số điện thoại:");
+        formPanel.add(lblPhone);
+        formPanel.add(phoneField);
+
+        lblDept.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblDept.setText("Phòng ban:");
+        formPanel.add(lblDept);
+        formPanel.add(deptBox);
+
+        lblRole.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblRole.setText("Vai trò:");
+        formPanel.add(lblRole);
+        formPanel.add(roleBox);
+
+        getContentPane().add(formPanel, java.awt.BorderLayout.CENTER);
+
+        footerPanel.setBackground(new java.awt.Color(248, 250, 252));
+        footerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        footerPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 2));
+
+        btnCancel.setText("Hủy");
+        btnCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelActionPerformed(evt);
+            }
+        });
+        footerPanel.add(btnCancel);
+
+        btnSave.setBackground(new java.awt.Color(37, 99, 235));
+        btnSave.setForeground(new java.awt.Color(255, 255, 255));
+        btnSave.setText("Lưu tài khoản");
+        btnSave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSaveActionPerformed(evt);
+            }
+        });
+        footerPanel.add(btnSave);
+
+        getContentPane().add(footerPanel, java.awt.BorderLayout.SOUTH);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCancelActionPerformed
+
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         try {
             ServiceFactory sf = ServiceFactory.getInstance();
             User u = editingUser == null ? new User() : editingUser;
@@ -149,9 +212,30 @@ public class UserFormDialog extends JDialog {
         } catch (Exception ex) {
             DialogUtils.error(this, ex.getMessage());
         }
-    }
+    }//GEN-LAST:event_btnSaveActionPerformed
 
     public boolean isSaved() {
         return saved;
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnSave;
+    private javax.swing.JComboBox<Department> deptBox;
+    private javax.swing.JTextField emailField;
+    private javax.swing.JPanel footerPanel;
+    private javax.swing.JPanel formPanel;
+    private javax.swing.JTextField fullNameField;
+    private javax.swing.JLabel lblDept;
+    private javax.swing.JLabel lblEmail;
+    private javax.swing.JLabel lblFullName;
+    private javax.swing.JLabel lblPassword;
+    private javax.swing.JLabel lblPhone;
+    private javax.swing.JLabel lblRole;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JPasswordField passwordField;
+    private javax.swing.JTextField phoneField;
+    private javax.swing.JComboBox<Role> roleBox;
+    private javax.swing.JTextField usernameField;
+    // End of variables declaration//GEN-END:variables
 }
