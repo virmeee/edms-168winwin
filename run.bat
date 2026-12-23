@@ -8,10 +8,10 @@ where mvn >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
     set "MVN_CMD=mvn"
 ) else if exist "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd" (
-    set "MVN_CMD="C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd""
+    set "MVN_CMD=C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd"
 )
 
-if "%MVN_CMD%"=="" (
+if not defined MVN_CMD (
     echo [LOI] Khong tim thay Maven tren may.
     echo Hay cai Maven hoac mo du an bang Apache NetBeans / IntelliJ IDEA de chay lop com.edms.Main.
     pause
@@ -19,7 +19,7 @@ if "%MVN_CMD%"=="" (
 )
 
 echo Dang khoi chay EDMS 168winwin (Java Swing + FlatLaf)...
-call %MVN_CMD% compile exec:java
+call "%MVN_CMD%" compile exec:java
 
 if %ERRORLEVEL% NEQ 0 (
     echo.
