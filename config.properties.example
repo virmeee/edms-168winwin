@@ -1,0 +1,29 @@
+# ==============================================================================
+# CẤU HÌNH HỆ THỐNG EDMS 168winwin
+# Sao chép file này thành "config.properties" khi muốn bật MySQL (XAMPP).
+# KHÔNG commit file config.properties chứa mật khẩu thật lên GitHub!
+# ==============================================================================
+
+# Chế độ mặc định toàn cục (MOCK hoặc MYSQL)
+app.mode=MOCK
+
+# Công tắc BẬT/TẮT ĐỘC LẬP cho từng module (MOCK hoặc MYSQL)
+# Thành viên nào làm xong JDBC phần mình thì đổi dòng tương ứng sang MYSQL.
+module.user=MOCK
+module.role=MOCK
+module.department=MOCK
+module.category=MOCK
+module.document=MOCK
+module.version=MOCK
+module.permission=MOCK
+module.share=MOCK
+module.approval=MOCK
+module.log=MOCK
+
+# Thông tin kết nối MySQL / MariaDB (XAMPP mặc định user root, không mật khẩu)
+db.url=jdbc:mysql://localhost:3306/edms_168winwin?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
+db.user=root
+db.password=
+
+# Thư mục lưu tệp tài liệu tải lên
+storage.dir=storage/documents

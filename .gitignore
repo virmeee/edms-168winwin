@@ -1,0 +1,20 @@
+# Maven build output
+target/
+*.class
+
+# Cấu hình kết nối DB cá nhân (KHÔNG đưa lên GitHub)
+config.properties
+
+# Tệp người dùng tải lên
+storage/documents/*
+!storage/documents/.gitkeep
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+
+# OS files
+.DS_Store
+Thumbs.db
