@@ -1,20 +1,15 @@
-# Maven build output
-target/
+# Build & IDE NetBeans Ant
+build/
+dist/
+nbproject/private/
 *.class
+*.jar.bak
 
-# Cấu hình kết nối DB cá nhân (KHÔNG đưa lên GitHub)
-config.properties
-
-# Tệp người dùng tải lên
+# Dữ liệu phát sinh cục bộ
+database/backups/
 storage/documents/*
 !storage/documents/.gitkeep
 
-# IDE files
-.idea/
-*.iml
-.vscode/
-nbproject/private/
-
-# OS files
+# Hệ điều hành
 .DS_Store
 Thumbs.db

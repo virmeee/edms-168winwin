@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
 REM ============================================================================
-REM Sao lưu cơ sở dữ liệu MySQL / MariaDB (XAMPP) cho EDMS 168winwin
+REM Sao lưu cơ sở dữ liệu MySQL / MariaDB (XAMPP) cho QuanLyTaiLieu (qltl)
 REM ============================================================================
 setlocal
-set DB_NAME=edms_168winwin
+set DB_NAME=qltl
 set DB_USER=root
 set DB_PASS=
 set BACKUP_DIR=%~dp0backups

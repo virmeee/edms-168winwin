@@ -1,12 +1,12 @@
 @echo off
 chcp 65001 >nul
 REM ============================================================================
-REM Phục hồi cơ sở dữ liệu MySQL / MariaDB (XAMPP) cho EDMS 168winwin
+REM Phục hồi cơ sở dữ liệu MySQL / MariaDB (XAMPP) cho QuanLyTaiLieu (qltl)
 REM Cách dùng: restore.bat backups\ten_file.sql
 REM ============================================================================
 setlocal
 if "%~1"=="" (
-    echo Vui long truyen duong dan file .sql. Vi du: restore.bat backups\edms_168winwin_20261223.sql
+    echo Vui long truyen duong dan file .sql. Vi du: restore.bat backups\qltl_20261225.sql
     pause
     exit /b 1
 )

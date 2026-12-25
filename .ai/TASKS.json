@@ -1,0 +1,245 @@
+{
+    "project":  "QuanLyTaiLieu (EDMS 168winwin)",
+    "reference":  "d:\\java learning\\tailieu\\QuanLySinhVien 2\\QuanLySinhVien",
+    "branch":  "refactor/mau-thay",
+    "approved":  true,
+    "status_note":  "Hoàn thành 11/11 ticket (0 lỗi biên dịch Java 17, 1247/1247 hạng mục KiemTraHeThong PASS)",
+    "tickets":  [
+                    {
+                        "id":  "QLTL-01",
+                        "order":  1,
+                        "title":  "Khởi tạo nhánh Git refactor/mau-thay, khung NetBeans Ant \u0026 hoàn thiện bộ tài liệu .ai/",
+                        "goal":  "Thiết lập nhánh Git an toàn, chuyển đổi khung dự án từ Maven sang NetBeans Ant giống hệt mẫu QuanLySinhVien và hoàn thiện bộ tài liệu quản lý tiến độ .ai/.",
+                        "scope":  [
+                                      "Rẽ nhánh refactor/mau-thay từ main (giữ main nguyên trạng)",
+                                      "Tạo build.xml, manifest.mf, nbproject/ (project.xml, project.properties, genfiles.properties, build-impl.xml)",
+                                      "Sao chép lib/mysql-connector-j-26.10.0.jar từ dự án mẫu thầy",
+                                      "Tạo thư mục src/, test/ và cập nhật .gitignore",
+                                      "Xóa cấu trúc Maven cũ (pom.xml, src/main, src/test, target/, config.properties.example, run.bat)",
+                                      "Bổ sung .ai/REQUIREMENTS.md, .ai/ARCHITECTURE.md"
+                                  ],
+                        "priority":  "P0",
+                        "dependencies":  [
+
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "Đang ở nhánh refactor/mau-thay, main nguyên trạng",
+                                                    "Thư mục khớp cấu trúc NetBeans Ant của thầy",
+                                                    "Đủ tài liệu trong .ai/"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-02",
+                        "order":  2,
+                        "title":  "Thiết kế CSDL qltl.sql (11 bảng), DBConnect, script sao lưu \u0026 gói app.demo",
+                        "goal":  "Hoàn thiện script CSDL 1 file duy nhất chạy thẳng trên phpMyAdmin (XAMPP), lớp kết nối JDBC chuẩn thầy và các chương trình demo kiểm tra kết nối / chống SQL Injection.",
+                        "scope":  [
+                                      "Tạo qltl.sql ở thư mục gốc gồm 11 bảng Việt hóa, xử lý FK vòng tròn taikhoan \u003c-\u003e phongban, index và dữ liệu mẫu 6 tài khoản dùng SHA2(CONCAT(salt, \u0027123456\u0027), 256)",
+                                      "Cập nhật database/backup.bat \u0026 database/restore.bat sang qltl, xóa database/schema_mysql.sql \u0026 database/seed_mysql.sql",
+                                      "Tạo src/app/db/DBConnect.java (localhost:3306/qltl, root / \u0027\u0027)",
+                                      "Tạo src/app/demo/TestKetNoi.java, SqlInjection.java, DocDuLieu.java"
+                                  ],
+                        "priority":  "P0",
+                        "dependencies":  [
+                                             "QLTL-01"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "qltl.sql đúng cú pháp MySQL/MariaDB XAMPP, đủ 11 bảng \u0026 seed chạy ngay",
+                                                    "DBConnect và app.demo biên dịch sạch với javac --release 17 + driver trong lib/"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-03",
+                        "order":  3,
+                        "title":  "Xây dựng tầng app.model (13 lớp) \u0026 app.util (7 tiện ích)",
+                        "goal":  "Tạo đầy đủ lớp thực thể ánh xạ 11 bảng qltl và các lớp tiện ích cốt lõi không phụ thuộc thư viện ngoài.",
+                        "scope":  [
+                                      "src/app/model/: VaiTro, PhongBan, TaiKhoan, DanhMuc, TaiLieu, TepTaiLieu, PhienBanTaiLieu, PhanQuyen, PheDuyet, NhatKyHoatDong, ChiaSeTaiLieu, LoaiVaiTro, TrangThaiTaiLieu",
+                                      "src/app/util/: MatKhauUtil (SHA-256 + salt + HexFormat Java 17), PhienDangNhap, TepUtil, XuatCsvUtil, KiemTraUtil, ThongBaoUtil, NgayGioUtil"
+                                  ],
+                        "priority":  "P0",
+                        "dependencies":  [
+                                             "QLTL-01"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "Khớp 1-1 cột 11 bảng qltl.sql",
+                                                    "MatKhauUtil sinh chuỗi hex 64 ký tự khớp SHA2() MySQL",
+                                                    "Biên dịch sạch Java 17 không thư viện ngoài"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-04",
+                        "order":  4,
+                        "title":  "Xây dựng tầng app.dao — Nhóm lõi hệ thống (5 lớp DAO JDBC)",
+                        "goal":  "Cài đặt hoàn chỉnh 5 lớp DAO JDBC thật cho nhóm quản trị hệ thống theo đúng mẫu PreparedStatement + try-with-resources.",
+                        "scope":  [
+                                      "src/app/dao/VaiTroDAO.java",
+                                      "src/app/dao/PhongBanDAO.java",
+                                      "src/app/dao/TaiKhoanDAO.java (có dangNhap(String, char[]), CRUD, khóa/mở khóa, đổi/đặt lại mật khẩu với salt mới, cập nhật đăng nhập cuối)",
+                                      "src/app/dao/PhanQuyenDAO.java",
+                                      "src/app/dao/NhatKyDAO.java"
+                                  ],
+                        "priority":  "P0",
+                        "dependencies":  [
+                                             "QLTL-02",
+                                             "QLTL-03"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "100% PreparedStatement + try-with-resources, gọi DBConnect.getConnection()",
+                                                    "JOIN đủ tên hiển thị",
+                                                    "Biên dịch sạch Java 17"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-05",
+                        "order":  5,
+                        "title":  "Xây dựng tầng app.dao — Nhóm nghiệp vụ tài liệu (5 lớp DAO JDBC)",
+                        "goal":  "Cài đặt hoàn chỉnh 5 lớp DAO JDBC thật cho nhóm nghiệp vụ lõi quản lý tài liệu.",
+                        "scope":  [
+                                      "src/app/dao/DanhMucDAO.java",
+                                      "src/app/dao/TaiLieuDAO.java",
+                                      "src/app/dao/TepPhienBanDAO.java (transaction JDBC lưu tep_tailieu + phienban_tailieu)",
+                                      "src/app/dao/ChiaSeDAO.java",
+                                      "src/app/dao/PheDuyetDAO.java"
+                                  ],
+                        "priority":  "P0",
+                        "dependencies":  [
+                                             "QLTL-02",
+                                             "QLTL-03"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "100% PreparedStatement + try-with-resources",
+                                                    "Transaction upload tệp/phiên bản rollback an toàn khi lỗi",
+                                                    "Biên dịch sạch Java 17"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-06",
+                        "order":  6,
+                        "title":  "Xây dựng tầng app.service mỏng \u0026 TrungTamService (12 lớp)",
+                        "goal":  "Đóng gói gọn nhẹ các quy tắc nghiệp vụ, phân quyền 3 tầng và tự động ghi nhật ký tách khỏi tầng giao diện.",
+                        "scope":  [
+                                      "src/app/service/: NhatKyService, PhanQuyenService, DangNhapService, TaiKhoanService, PhongBanService, DanhMucService, TaiLieuService, TepPhienBanService, ChiaSeService, PheDuyetService, BaoCaoService, TrungTamService"
+                                  ],
+                        "priority":  "P0",
+                        "dependencies":  [
+                                             "QLTL-04",
+                                             "QLTL-05"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "Bảo toàn toàn bộ quy tắc nghiệp vụ, phân quyền 3 tầng và tự động ghi nhật ký",
+                                                    "Không còn Mock/AppConfig",
+                                                    "Biên dịch sạch Java 17"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-07",
+                        "order":  7,
+                        "title":  "Khung giao diện chính Swing chuẩn kéo thả (DangNhapForm, TrangChuForm, DoiMatKhauDialog)",
+                        "goal":  "Xây dựng điểm khởi chạy ứng dụng và bộ khung cửa sổ chính bằng Swing chuẩn kéo thả NetBeans, không FlatLaf, không nút Demo.",
+                        "scope":  [
+                                      "src/app/ui/panel/CoTheLamMoi.java",
+                                      "src/app/ui/DangNhapForm.java + .form",
+                                      "src/app/ui/TrangChuForm.java + .form",
+                                      "src/app/ui/dialog/DoiMatKhauDialog.java + .form"
+                                  ],
+                        "priority":  "P1",
+                        "dependencies":  [
+                                             "QLTL-06"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "3 cặp .java + .form hợp lệ XML, mở tab Design trong NetBeans không lỗi",
+                                                    "Luồng đăng nhập / đổi mật khẩu / đăng xuất hoàn chỉnh"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-08",
+                        "order":  8,
+                        "title":  "Giao diện kéo thả Nhóm Quản trị (3 Panel + 3 Dialog .form)",
+                        "goal":  "Hoàn thiện các màn hình quản lý Tài khoản, Phòng ban, Phân quyền ACL và Danh mục 2 cấp bằng Swing chuẩn kéo thả.",
+                        "scope":  [
+                                      "Panel: NguoiDungPhongBanPanel, PhanQuyenPanel, DanhMucPanel (.java + .form)",
+                                      "Dialog: TaiKhoanDialog, PhongBanDialog, DanhMucDialog (.java + .form)"
+                                  ],
+                        "priority":  "P1",
+                        "dependencies":  [
+                                             "QLTL-07"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "6 cặp .java + .form hợp lệ XML",
+                                                    "Đủ CRUD, khóa/mở khóa, đặt lại mật khẩu, gán/thu hồi ACL, thông báo lỗi rõ ràng"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-09",
+                        "order":  9,
+                        "title":  "Giao diện kéo thả Nhóm Tài liệu, Phiên bản \u0026 Chia sẻ (2 Panel + 4 Dialog .form)",
+                        "goal":  "Hoàn thiện các màn hình quản lý tài liệu, tải lên/tải xuống/mở/khôi phục phiên bản tệp, tìm kiếm nâng cao và chia sẻ tài liệu.",
+                        "scope":  [
+                                      "Panel: TaiLieuPanel, TimKiemChiaSePanel (.java + .form)",
+                                      "Dialog: TaiLieuDialog, ChiTietTaiLieuDialog, TaiLenTaiLieuDialog, ChiaSeTaiLieuDialog (.java + .form)"
+                                  ],
+                        "priority":  "P1",
+                        "dependencies":  [
+                                             "QLTL-07"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "6 cặp .java + .form hợp lệ XML",
+                                                    "Hỗ trợ CRUD, tìm kiếm nâng cao, tải lên/tải xuống/mở/khôi phục phiên bản tệp trong storage/documents/, chia sẻ \u0026 thu hồi chia sẻ đúng phân quyền"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-10",
+                        "order":  10,
+                        "title":  "Giao diện kéo thả Nhóm Phê duyệt, Tổng quan, Nhật ký \u0026 Báo cáo (4 Panel + 1 Dialog .form)",
+                        "goal":  "Hoàn thiện 4 màn hình theo dõi/phê duyệt/báo cáo cuối cùng và nối đủ 9 Panel vào TrangChuForm.",
+                        "scope":  [
+                                      "Panel: TongQuanPanel, PheDuyetPanel, NhatKyPanel, BaoCaoPanel (.java + .form)",
+                                      "Dialog: XuLyPheDuyetDialog (.java + .form)",
+                                      "Nối đủ 9 Panel thật vào CardLayout của TrangChuForm"
+                                  ],
+                        "priority":  "P1",
+                        "dependencies":  [
+                                             "QLTL-07"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "5 cặp .java + .form hợp lệ XML",
+                                                    "TrangChuForm chuyển mượt đủ 9 màn hình, xuất CSV hoạt động tốt"
+                                                ],
+                        "status":  "DONE"
+                    },
+                    {
+                        "id":  "QLTL-11",
+                        "order":  11,
+                        "title":  "Kiểm thử toàn diện (Java 17, 20 .form, logic, MySQL) \u0026 cập nhật tài liệu nhóm",
+                        "goal":  "Kiểm tra toàn bộ mã nguồn, cấu trúc kéo thả 20 .form, test logic, test kết nối MySQL (nếu có XAMPP) và cập nhật tài liệu hướng dẫn nhóm.",
+                        "scope":  [
+                                      "Tạo test/app/KiemTraHeThong.java (thuần Java không cần JUnit jar)",
+                                      "Biên dịch toàn bộ bằng javac --release 17 và chạy KiemTraHeThong",
+                                      "Test import qltl.sql + app.demo.* nếu máy đang chạy XAMPP MySQL",
+                                      "Cập nhật README.md, HUONG_DAN_DO_CODE.md, .ai/PROGRESS.md, .ai/TASKS.json"
+                                  ],
+                        "priority":  "P1",
+                        "dependencies":  [
+                                             "QLTL-08",
+                                             "QLTL-09",
+                                             "QLTL-10"
+                                         ],
+                        "acceptance_criteria":  [
+                                                    "0 lỗi biên dịch Java 17",
+                                                    "KiemTraHeThong PASS 100% (20/20 .form + toàn bộ test logic)",
+                                                    "Tài liệu nhóm khớp thực tế 100%"
+                                                ],
+                        "status":  "DONE"
+                    }
+                ]
+}

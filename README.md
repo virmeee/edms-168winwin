@@ -1,34 +1,45 @@
-# EDMS 168winwin — Hệ thống Quản lý Tài liệu Điện tử
+# QuanLyTaiLieu (EDMS 168winwin) — Chuẩn NetBeans Ant & MySQL
 
-Ứng dụng Desktop bằng **Java Swing + FlatLaf + JDBC (MySQL / MariaDB)** cho đồ án nhóm **168winwin**.
+Ứng dụng Desktop **Quản lý Tài liệu Điện tử** bằng **Java Swing chuẩn (kéo thả `.java` + `.form`) + JDBC (MySQL / MariaDB XAMPP)**, được tái cấu trúc theo đúng mẫu dự án `QuanLySinhVien` của thầy.
 
-## Chạy ngay không cần cài Database (Chế độ MOCK)
+## 1. Cấu trúc dự án
 
-1. Yêu cầu: **JDK 17+** và **Maven** (đã tích hợp sẵn trong Apache NetBeans / IntelliJ IDEA).
-2. Mở thư mục `d:\java learning\doanmon` bằng NetBeans, IntelliJ hoặc VS Code.
-3. Chạy lớp chính `com.edms.Main` (hoặc chạy lệnh):
-   ```powershell
-   mvn compile exec:java
-   ```
-4. Ở màn hình **Đăng nhập**, bấm 1 trong 4 nút **Vào nhanh Demo** (mật khẩu mẫu: `123456`):
-   - **Quản trị viên (`admin`)**: toàn quyền mọi màn hình.
-   - **Quản lý (`manager`)**: duyệt tài liệu, xem thống kê, quản lý danh mục.
-   - **Nhân viên (`employee`)**: tạo/sửa/tải lên/gửi duyệt/chia sẻ tài liệu.
-   - **Người xem (`viewer`)**: xem và tải tài liệu được cấp quyền hoặc chia sẻ.
+- `qltl.sql`: File SQL duy nhất tạo CSDL **`qltl`** gồm đủ **11 bảng** tiếng Việt không dấu và dữ liệu mẫu (mật khẩu SHA-256 + cột `salt`).
+- `build.xml`, `manifest.mf`, `nbproject/`: Cấu hình dự án **NetBeans Ant** (Java 17, UTF-8).
+- `lib/mysql-connector-j-26.10.0.jar`: Driver JDBC MySQL.
+- `src/app/db/`: `DBConnect.java` (kết nối `localhost:3306/qltl`, user `root`, password rỗng).
+- `src/app/model/`: 11 lớp thực thể + 2 enum (`LoaiVaiTro`, `TrangThaiTaiLieu`).
+- `src/app/util/`: `MatKhauUtil`, `PhienDangNhap`, `TepUtil`, `XuatCsvUtil`, `KiemTraUtil`, `ThongBaoUtil`, `NgayGioUtil`.
+- `src/app/dao/`: 10 lớp DAO JDBC thật (`PreparedStatement` + `try-with-resources`).
+- `src/app/service/`: 11 lớp Service nghiệp vụ (phân quyền 3 tầng, tự động ghi nhật ký) + `TrungTamService`.
+- `src/app/demo/`: `TestKetNoi`, `SqlInjection`, `DocDuLieu`.
+- `src/app/ui/`: Đủ **20 cặp `.java` + `.form`** Swing chuẩn (chỉ dùng `javax.swing.*`):
+  - `DangNhapForm` (**Main Class**), `TrangChuForm` (Sidebar + `CardLayout`).
+  - `panel/`: 9 màn hình (`TongQuanPanel`, `TaiLieuPanel`, `TimKiemChiaSePanel`, `PheDuyetPanel`, `DanhMucPanel`, `NguoiDungPhongBanPanel`, `PhanQuyenPanel`, `NhatKyPanel`, `BaoCaoPanel`).
+  - `dialog/`: 9 hộp thoại (`DoiMatKhauDialog`, `TaiKhoanDialog`, `PhongBanDialog`, `DanhMucDialog`, `TaiLieuDialog`, `TaiLenTaiLieuDialog`, `ChiTietTaiLieuDialog`, `ChiaSeTaiLieuDialog`, `XuLyPheDuyetDialog`).
+- `test/app/KiemTraHeThong.java`: Kiểm thử tự động 20 cặp `.form` và các tiện ích lõi.
 
-## Chạy kiểm thử tự động (JUnit 5)
+## 2. Cách cài đặt & chạy
 
-```powershell
-mvn clean test
-```
+1. Mở **XAMPP Control Panel** → **Start** dòng **MySQL** (và **Apache**).
+2. Mở `http://localhost/phpmyadmin` → tab **SQL** hoặc **Import** → chạy file **`qltl.sql`**.
+3. Mở **Apache NetBeans** → **File → Open Project...** → chọn thư mục `d:\java learning\doanmon`.
+4. Kiểm tra kết nối (tùy chọn): chạy `app.demo.TestKetNoi`.
+5. Nhấn **Run (F6)** để mở `app.ui.DangNhapForm`.
 
-## Mở tab `Design` kéo thả giao diện trong Apache NetBeans
+### Tài khoản mẫu (Mật khẩu chung: `123456`)
+- **`admin`** — Quản trị viên (`QUAN_TRI`): toàn quyền hệ thống.
+- **`manager`** — Quản lý (`QUAN_LY`): phê duyệt, danh mục, phân quyền, nhật ký, báo cáo.
+- **`employee`** — Nhân viên (`NHAN_VIEN`): quản lý, tải lên, gửi duyệt và chia sẻ tài liệu.
+- **`viewer`** — Người xem (`NGUOI_XEM`): chỉ xem và tải tài liệu được cấp quyền/chia sẻ.
+- **`linhchi`** — Tài khoản đang ở trạng thái **`BI_KHOA`** (dùng kiểm thử chặn đăng nhập).
 
-Toàn bộ **20 màn hình** (2 `JFrame`, 9 `JPanel`, 9 `JDialog`) đã có đủ cặp **`.java` + `.form`** chuẩn NetBeans GUI Builder:
-1. Mở **Apache NetBeans** → **File → Open Project...** → chọn `d:\java learning\doanmon`.
-2. Mở bất kỳ file nào trong `com.edms.view`, `com.edms.view.panels`, hoặc `com.edms.view.dialogs`.
-3. Chuyển sang tab **`Design`** phía trên khung code để kéo thả, đổi chữ/màu/cỡ chữ trực quan qua **Palette**, **Navigator**, **Properties**, hoặc bấm đúp vào nút để nhảy thẳng tới hàm xử lý sự kiện.
+## 3. Chỉnh sửa giao diện kéo thả trong NetBeans
 
-## Xem hướng dẫn đổ code JDBC (MySQL XAMPP)
+Mở bất kỳ file nào trong `app.ui`, `app.ui.panel`, hoặc `app.ui.dialog` → chuyển sang tab **`Design`** phía trên trình soạn thảo để kéo thả, đổi chữ/cỡ chữ hoặc bấm đúp nút để sửa sự kiện.
+> **Lưu ý**: Khi commit Git, luôn commit **cả 2 file `.java` và `.form` đi cùng nhau**.
 
-Xem chi tiết tại [HUONG_DAN_DO_CODE.md](HUONG_DAN_DO_CODE.md).
+## 4. Sao lưu & phục hồi CSDL
+
+- Sao lưu: chạy `database\backup.bat` (xuất file `.sql` vào `database\backups\`).
+- Phục hồi: chạy `database\restore.bat backups\ten_file.sql`.
