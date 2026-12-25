@@ -71,16 +71,22 @@ public class TaiKhoanDAO {
         return Optional.empty();
     }
 
-    public Optional<TaiKhoan> dangNhap(String tenDN, char[] matKhau) {
-        Optional<TaiKhoan> opt = timTheoTenDN(tenDN);
-        if (opt.isEmpty()) {
-            return Optional.empty();
+    public Optional<TaiKhoan> dangNhap(String tenDN, char[] matKhau) throws SQLException {
+        String sql = SELECT_BASE + " WHERE tk.ten_dn = ?";
+        try (Connection c = DBConnect.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, tenDN);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return Optional.empty();
+                }
+                TaiKhoan tk = docDong(rs);
+                if (!MatKhauUtil.xacThuc(matKhau, tk.getSalt(), tk.getMatKhau())) {
+                    return Optional.empty();
+                }
+                return Optional.of(tk);
+            }
         }
-        TaiKhoan tk = opt.get();
-        if (!MatKhauUtil.xacThuc(matKhau, tk.getSalt(), tk.getMatKhau())) {
-            return Optional.empty();
-        }
-        return Optional.of(tk);
     }
 
     public TaiKhoan them(TaiKhoan tk) {

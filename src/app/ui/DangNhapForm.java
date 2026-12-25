@@ -25,6 +25,7 @@ public class DangNhapForm extends javax.swing.JFrame {
     }
 
     private void xuLyDangNhap() {
+        lblThongBao.setText(" ");
         char[] matKhau = pwdMatKhau.getPassword();
         try {
             TrungTamService.lay().dangNhapService.dangNhap(txtTenDN.getText().trim(), matKhau);
@@ -37,6 +38,8 @@ public class DangNhapForm extends javax.swing.JFrame {
             lblThongBao.setText(ex.getMessage());
             pwdMatKhau.setText("");
             pwdMatKhau.requestFocusInWindow();
+        } catch (RuntimeException ex) {
+            ThongBaoUtil.loi(this, "Không thể đăng nhập / khởi tạo trang quản lý:\n" + ex.getMessage());
         } finally {
             Arrays.fill(matKhau, '0'); // Xóa mật khẩu khỏi bộ nhớ
         }
