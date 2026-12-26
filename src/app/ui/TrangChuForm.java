@@ -5,6 +5,7 @@ import app.model.TaiKhoan;
 import app.service.TrungTamService;
 import app.ui.dialog.DoiMatKhauDialog;
 import app.ui.panel.*;
+import app.ui.theme.BoApDungGiaoDien;
 import app.util.PhienDangNhap;
 import app.util.ThongBaoUtil;
 import java.awt.CardLayout;
@@ -46,7 +47,8 @@ public class TrangChuForm extends javax.swing.JFrame {
         LoaiVaiTro vaiTro = PhienDangNhap.layVaiTroHienTai();
         String tenHienThi = tk == null ? "Khách" : tk.getHoTen() + " (" + vaiTro.getTenHienThi() + ")";
         lblNguoiDung.setText(tenHienThi);
-        setTitle("Quản lý Tài liệu Điện tử – " + tenHienThi);
+        setTitle("EDMS-168WINWIN – " + tenHienThi);
+        lblThuongHieu.setText("EDMS-168WINWIN");
 
         cacNutMenu.put("TONG_QUAN", btnTongQuan);
         cacNutMenu.put("TAI_LIEU", btnTaiLieu);
@@ -66,6 +68,10 @@ public class TrangChuForm extends javax.swing.JFrame {
         btnPhanQuyen.setVisible(laQuanLy);
         btnNhatKy.setVisible(laQuanLy);
         btnBaoCao.setVisible(laQuanLy);
+
+        BoApDungGiaoDien.trangTriTrangChu(this, panelSidebar, lblThuongHieu, panelMenu,
+                panelChanSidebar, panelHeader, panelTimNhanh, lblNguoiDung,
+                btnTimNhanh, btnDoiMatKhau, btnDangXuat, cacNutMenu);
 
         dangKyCacManHinh();
         if (cacManHinh.containsKey("TAI_LIEU")) {
@@ -99,6 +105,7 @@ public class TrangChuForm extends javax.swing.JFrame {
         cl.show(panelNoiDung, ma);
         cacManHinh.get(ma).lamMoiDuLieu();
         cacNutMenu.forEach((k, nut) -> nut.setEnabled(!k.equals(ma)));
+        BoApDungGiaoDien.capNhatMenuDangChon(cacNutMenu, ma);
     }
 
     private void xuLyTimNhanh() {

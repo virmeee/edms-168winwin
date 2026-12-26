@@ -1,11 +1,11 @@
 package app.ui;
 
 import app.service.TrungTamService;
+import app.ui.theme.BoApDungGiaoDien;
 import app.util.ThongBaoUtil;
 import java.sql.SQLException;
 import java.util.Arrays;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 /**
  * Màn hình đăng nhập chính (Main Class) - chuẩn NetBeans Swing kéo thả (.java + .form).
@@ -18,7 +18,12 @@ public class DangNhapForm extends javax.swing.JFrame {
     }
 
     private void thietLapGiaoDien() {
+        setTitle("Đăng nhập - EDMS-168WINWIN");
+        lblTieuDe.setText("EDMS-168WINWIN");
+        lblPhuDe.setText("Hệ thống Quản lý Tài liệu Điện tử");
         getRootPane().setDefaultButton(btnDangNhap); // Enter = Đăng nhập
+        BoApDungGiaoDien.trangTriDangNhap(this, panelGoc, panelTieuDe, panelNhap,
+                panelDuoi, lblTieuDe, lblPhuDe, btnDangNhap);
         pack();
         setLocationRelativeTo(null);
         txtTenDN.requestFocusInWindow();
@@ -112,11 +117,7 @@ public class DangNhapForm extends javax.swing.JFrame {
 
         btnDangNhap.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnDangNhap.setText("Đăng nhập");
-        btnDangNhap.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnDangNhapActionPerformed(evt);
-            }
-        });
+        btnDangNhap.addActionListener(this::btnDangNhapActionPerformed);
         panelDuoi.add(btnDangNhap, java.awt.BorderLayout.SOUTH);
 
         panelGoc.add(panelDuoi, java.awt.BorderLayout.SOUTH);
@@ -132,10 +133,7 @@ public class DangNhapForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnDangNhapActionPerformed
 
     public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception ignored) {
-        }
+        BoApDungGiaoDien.khoiTao();
         SwingUtilities.invokeLater(() -> new DangNhapForm().setVisible(true));
     }
 
