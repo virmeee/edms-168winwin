@@ -54,7 +54,7 @@ public final class TrungTamService {
         this.tepPhienBanService = new TepPhienBanService(tepPhienBanDAO, taiLieuDAO, phanQuyenService, nhatKyService);
         this.chiaSeService = new ChiaSeService(chiaSeDAO, nhatKyService);
         this.pheDuyetService = new PheDuyetService(pheDuyetDAO, taiLieuDAO, phanQuyenService, nhatKyService);
-        this.baoCaoService = new BaoCaoService(taiLieuDAO, taiKhoanDAO, danhMucDAO);
+        this.baoCaoService = new BaoCaoService(taiLieuDAO, taiKhoanDAO, danhMucDAO, phanQuyenService, nhatKyDAO);
     }
 
     public static synchronized TrungTamService lay() {
