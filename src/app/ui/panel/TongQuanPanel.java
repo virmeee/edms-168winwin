@@ -1,11 +1,16 @@
 package app.ui.panel;
 
+import app.model.LoaiVaiTro;
 import app.model.NhatKyHoatDong;
 import app.service.BaoCaoService;
 import app.service.TrungTamService;
 import app.util.NgayGioUtil;
+import app.util.PhienDangNhap;
 import app.util.ThongBaoUtil;
+import java.awt.Color;
 import java.util.List;
+import java.util.Locale;
+import javax.swing.BorderFactory;
 import javax.swing.table.DefaultTableModel;
 
 public class TongQuanPanel extends javax.swing.JPanel implements CoTheLamMoi {
@@ -20,30 +25,73 @@ public class TongQuanPanel extends javax.swing.JPanel implements CoTheLamMoi {
         initComponents();
         tblHoatDong.setModel(model);
         tblHoatDong.setRowHeight(24);
+        tblHoatDong.getColumnModel().getColumn(0).setPreferredWidth(130);
+        tblHoatDong.getColumnModel().getColumn(1).setPreferredWidth(150);
+        tblHoatDong.getColumnModel().getColumn(2).setPreferredWidth(140);
+        tblHoatDong.getColumnModel().getColumn(3).setPreferredWidth(360);
+
+        lblTongTl.setForeground(new Color(0x1D, 0x4E, 0xD8));
+        lblChoDuyet.setForeground(new Color(0xB4, 0x53, 0x09));
+        lblDaDuyet.setForeground(new Color(0x15, 0x80, 0x3D));
+        lblTuChoi.setForeground(new Color(0xB9, 0x1C, 0x1C));
+        lblTongTk.setForeground(new Color(0x6D, 0x28, 0xD9));
+        lblTongDm.setForeground(new Color(0x0F, 0x76, 0x6E));
+    }
+
+    private void datLaiMacDinh() {
+        lblTongTl.setText("0");
+        lblChoDuyet.setText("0");
+        lblDaDuyet.setText("0");
+        lblTuChoi.setText("0");
+        lblTongTk.setText("—");
+        lblTongDm.setText("0");
+        model.setRowCount(0);
     }
 
     @Override
     public void lamMoiDuLieu() {
         try {
-            BaoCaoService.ThongKeTongQuan tk = TrungTamService.lay().baoCaoService.layThongKeTongQuan();
+            BaoCaoService bc = TrungTamService.lay().baoCaoService;
+            BaoCaoService.ThongKeTongQuan tk = bc.layThongKeTongQuan();
+
             lblTongTl.setText(String.valueOf(tk.tongTaiLieu()));
+            lblTongTl.setToolTipText(String.format(
+                    "Đã duyệt: %d | Chờ duyệt: %d | Từ chối: %d | Nháp: %d | Lưu trữ: %d",
+                    tk.daDuyet(), tk.choDuyet(), tk.tuChoi(), tk.banNhap(), tk.luuTru()));
             lblChoDuyet.setText(String.valueOf(tk.choDuyet()));
-            lblDaDuyet.setText(String.valueOf(tk.daDuyet()));
+            lblDaDuyet.setText(tk.tongTaiLieu() == 0
+                    ? "0"
+                    : String.format(Locale.US, "%d (%.0f%%)", tk.daDuyet(), tk.tyLePheDuyet()));
+            lblDaDuyet.setToolTipText(String.format(Locale.US, "Tỷ lệ phê duyệt: %.1f%%", tk.tyLePheDuyet()));
             lblTuChoi.setText(String.valueOf(tk.tuChoi()));
-            lblTongTk.setText(String.valueOf(tk.tongTaiKhoan()));
+
+            if (tk.tongTaiKhoan() == null) {
+                lblTongTk.setText("—");
+                lblTongTk.setToolTipText("Ẩn ngoài phạm vi quyền xem");
+            } else {
+                lblTongTk.setText(String.valueOf(tk.tongTaiKhoan()));
+                lblTongTk.setToolTipText(null);
+            }
             lblTongDm.setText(String.valueOf(tk.tongDanhMuc()));
 
-            List<NhatKyHoatDong> ds = TrungTamService.lay().nhatKyService.layTatCa();
+            LoaiVaiTro vaiTro = PhienDangNhap.layVaiTroHienTai();
+            String tieuDeNhatKy = switch (vaiTro) {
+                case QUAN_TRI -> "Hoạt động gần đây (Toàn hệ thống)";
+                case QUAN_LY -> "Hoạt động gần đây (Trong phạm vi quản lý)";
+                default -> "Hoạt động gần đây của bạn";
+            };
+            scrollHoatDong.setBorder(BorderFactory.createTitledBorder(tieuDeNhatKy));
+
+            List<NhatKyHoatDong> ds = bc.layHoatDongTongQuan(20);
             model.setRowCount(0);
-            int limit = Math.min(ds.size(), 15);
-            for (int i = 0; i < limit; i++) {
-                NhatKyHoatDong nk = ds.get(i);
+            for (NhatKyHoatDong nk : ds) {
                 model.addRow(new Object[]{
                     NgayGioUtil.dinhDangNgayGio(nk.getNgayTao()),
                     nk.getHoTenTk(), nk.getHanhDong(), nk.getChiTiet()
                 });
             }
         } catch (Exception ex) {
+            datLaiMacDinh();
             ThongBaoUtil.loi(this, ex.getMessage());
         }
     }

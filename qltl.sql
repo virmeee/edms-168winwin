@@ -224,17 +224,17 @@ INSERT INTO danhmuc (ma_dm, ten_dm, ma_dm_cha, mo_ta, nguoi_tao) VALUES
 (7, 'Báo cáo quý',         1,    'Báo cáo tài chính theo quý',                 3),
 (8, 'Hồ sơ tuyển dụng',    3,    'Biểu mẫu và hồ sơ ứng viên',                 3);
 
-INSERT INTO tailieu (ma_tl, so_hieu, tieu_de, mo_ta, ma_dm, ma_pb, nguoi_tao, trang_thai) VALUES
-(1,  'HD-2026-001', 'Hợp đồng dịch vụ công nghệ TechVN',    'Hợp đồng cung cấp giải pháp phần mềm năm 2026',       5, 3, 2, 'DA_DUYET'),
-(2,  'BC-2026-002', 'Báo cáo tài chính Quý 1/2026',         'Tổng hợp doanh thu, chi phí và lợi nhuận quý 1',      7, 1, 3, 'DA_DUYET'),
-(3,  'QD-2026-003', 'Quyết định ban hành quy chế bảo mật',  'Quy định bảo mật tài liệu điện tử toàn công ty',      6, 3, 2, 'CHO_DUYET'),
-(4,  'NS-2026-004', 'Kế hoạch tuyển dụng năm 2026',         'Chỉ tiêu nhân sự các phòng ban năm 2026',             8, 2, 3, 'CHO_DUYET'),
-(5,  'KT-2026-005', 'Tài liệu hướng dẫn triển khai QLTL',   'Quy trình cài đặt, vận hành và sao lưu dữ liệu',      4, 4, 5, 'DA_DUYET'),
-(6,  'HD-2026-006', 'Hợp đồng thuê văn phòng tầng 5',       'Hợp đồng thuê mặt bằng giai đoạn 2026-2028',          5, 3, 2, 'DA_DUYET'),
-(7,  'BC-2026-007', 'Báo cáo kiểm toán nội bộ 2026',        'Đánh giá tuân thủ quy trình lưu trữ chứng từ',        7, 1, 3, 'TU_CHOI'),
-(8,  'NS-2026-008', 'Mẫu đơn xin nghỉ phép chuẩn',          'Biểu mẫu áp dụng từ tháng 01/2026',                   3, 2, 3, 'DA_DUYET'),
-(9,  'KT-2026-009', 'Đặc tả API tích hợp cổng ký số',       'Bản nháp thiết kế kỹ thuật giai đoạn mở rộng',        4, 4, 5, 'NHAP'),
-(10, 'QD-2025-010', 'Quy chế làm việc từ xa 2025',          'Văn bản cũ đã hết hiệu lực áp dụng',                  6, 3, 2, 'LUU_TRU');
+INSERT INTO tailieu (ma_tl, so_hieu, tieu_de, mo_ta, ma_dm, ma_pb, nguoi_tao, trang_thai, ngay_tao, ngay_cap_nhat) VALUES
+(1,  'HD-2026-001', 'Hợp đồng dịch vụ công nghệ TechVN',    'Hợp đồng cung cấp giải pháp phần mềm năm 2026',       5, 3, 2, 'DA_DUYET',  '2026-01-12 09:15:00', '2026-01-18 14:30:00'),
+(2,  'BC-2026-002', 'Báo cáo tài chính Quý 1/2026',         'Tổng hợp doanh thu, chi phí và lợi nhuận quý 1',      7, 1, 3, 'DA_DUYET',  '2026-04-02 08:40:00', '2026-04-05 16:10:00'),
+(3,  'QD-2026-003', 'Quyết định ban hành quy chế bảo mật',  'Quy định bảo mật tài liệu điện tử toàn công ty',      6, 3, 2, 'CHO_DUYET', '2026-05-14 10:20:00', '2026-05-15 11:00:00'),
+(4,  'NS-2026-004', 'Kế hoạch tuyển dụng năm 2026',         'Chỉ tiêu nhân sự các phòng ban năm 2026',             8, 2, 3, 'CHO_DUYET', '2026-06-08 13:50:00', '2026-06-10 09:25:00'),
+(5,  'KT-2026-005', 'Tài liệu hướng dẫn triển khai QLTL',   'Quy trình cài đặt, vận hành và sao lưu dữ liệu',      4, 4, 5, 'DA_DUYET',  '2026-07-19 15:00:00', '2026-08-01 10:15:00'),
+(6,  'HD-2026-006', 'Hợp đồng thuê văn phòng tầng 5',       'Hợp đồng thuê mặt bằng giai đoạn 2026-2028',          5, 3, 2, 'DA_DUYET',  '2026-08-22 09:05:00', '2026-08-25 14:40:00'),
+(7,  'BC-2026-007', 'Báo cáo kiểm toán nội bộ 2026',        'Đánh giá tuân thủ quy trình lưu trữ chứng từ',        7, 1, 3, 'TU_CHOI',   '2026-09-10 11:30:00', '2026-09-14 17:05:00'),
+(8,  'NS-2026-008', 'Mẫu đơn xin nghỉ phép chuẩn',          'Biểu mẫu áp dụng từ tháng 01/2026',                   3, 2, 3, 'DA_DUYET',  '2026-10-03 08:30:00', '2026-10-04 09:00:00'),
+(9,  'KT-2026-009', 'Đặc tả API tích hợp cổng ký số',       'Bản nháp thiết kế kỹ thuật giai đoạn mở rộng',        4, 4, 5, 'NHAP',      '2026-11-18 16:20:00', '2026-12-02 15:45:00'),
+(10, 'QD-2025-010', 'Quy chế làm việc từ xa 2025',          'Văn bản cũ đã hết hiệu lực áp dụng',                  6, 3, 2, 'LUU_TRU',   '2025-11-20 09:00:00', '2026-01-05 10:00:00');
 
 INSERT INTO tep_tailieu (ma_tep, ma_tl, ten_tep, duong_dan, loai_tep, kich_thuoc, ma_bam) VALUES
 (1,  1, 'HD_TechVN_v1.pdf',           'storage/documents/v1_hd_techvn.pdf',   'PDF',  284500, 'e3b0c44298fc1c149afbf4c8996fb924'),
